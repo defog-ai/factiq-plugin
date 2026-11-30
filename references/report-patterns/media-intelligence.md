@@ -4,14 +4,16 @@ Use this playbook for questions about what was said outside earnings calls
 on podcasts, television interviews, and at conferences, and about what
 central banks and monetary authorities published: speeches, interviews, blog
 posts, policy statements, press releases, meeting minutes, press-conference
-transcripts, testimony before legislatures, and reports. The speakers are
-company executives, investors, fund managers, analysts, economists,
-journalists, central-bank officials, and other guests, and their claims cover
+transcripts, testimony before legislatures, and reports, and about what
+governments said: readouts of leaders' calls and meetings, joint statements,
+speeches, and spokesperson briefings. The speakers are company executives,
+investors, fund managers, analysts, economists, journalists, central-bank and
+government officials, and other guests, and their claims cover
 listed and unlisted companies (OpenAI, DeepSeek, MiniMax), institutions (the
 Federal Reserve, the European Central Bank, regulators), and whole markets and
 industries, not only the speaker's own employer. It covers coverage checks,
 theme sweeps, timelines, cross-company comparisons, media-vs-earnings
-comparisons, and central-bank position checks.
+comparisons, central-bank position checks, and government position checks.
 
 The corpus is a structured evidence source, not a transcript-reading agent.
 Normal calls perform deterministic lexical retrieval over precomputed
@@ -61,9 +63,32 @@ People's Bank of China, the Bank of Korea, the Hong Kong Monetary Authority,
 Taiwan's central bank, and the national central banks of the euro area and
 other EU members (the Bundesbank, the Banque de France, the Banca d'Italia,
 the Banco de España, De Nederlandsche Bank, the Riksbank, the Czech National
-Bank, Eesti Pank, and others). Parliamentary debates and hearings of
-legislators are not included; the testimony rows are central-bank officials
+Bank, Eesti Pank, and others). The testimony rows are central-bank officials
 speaking before a legislature.
+
+It also searches documents that governments published, mostly from 2024
+onward:
+
+- Heads of government: the White House, 10 Downing Street, India's Prime
+  Minister's Office, the President of Russia (Kremlin), and Brazil's
+  Presidência da República.
+- Foreign ministries: the US Department of State, the UK Foreign,
+  Commonwealth and Development Office, India's Ministry of External Affairs,
+  and the foreign ministries of China, Russia, Japan, Taiwan, and Brazil
+  (Ministério das Relações Exteriores).
+- India's Press Information Bureau, which publishes for all of India's
+  ministries.
+- Hearings of two UK parliament committees: the Treasury Committee and the
+  Lords Economic Affairs Committee. Other parliamentary debates and hearings
+  are not included.
+
+Government publishers keep their own names: `"President of Russia"`, not
+"Kremlin"; `"Prime Minister's Office, 10 Downing Street"`; `"Ministry of
+Foreign Affairs of Japan"`. Use `country` (`"US"`, `"GB"`, `"IN"`, `"CN"`,
+`"RU"`, `"JP"`, `"TW"`, `"BR"`) to get every publisher of one country,
+including its central bank; `coverage` with `country` lists their names. A
+readout is one government's record of a call or meeting: say whose readout
+it is, and do not present it as the other side's words.
 
 - A document written in another language yields English paraphrases. Its
   title may stay in the source language.
@@ -89,9 +114,12 @@ speaking before a legislature.
 - `appearance_type` for official documents: `speech` (also blog posts and
   opening remarks), `tv_interview` (published interviews), `statement` (also
   implementation notes), `minutes` (also summaries of opinions),
-  `press_conference`, `testimony`, `hearing`, and `other` (press releases,
-  reports, projections). `document_kind` keeps the finer kind (`interview`,
-  `press_release`, `report`, `blog`, `summary_of_opinions`).
+  `press_conference` (also spokesperson briefings), `testimony`, `hearing`
+  (UK parliament committee hearings), and `other` (press releases, reports,
+  projections). Government readouts and joint statements are under
+  `statement`. `document_kind` keeps the finer kind (`interview`,
+  `press_release`, `report`, `blog`, `summary_of_opinions`, `readout`,
+  `joint_statement`, `press_briefing`).
 
 ## Targets and Result Shapes
 
