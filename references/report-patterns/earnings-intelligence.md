@@ -49,6 +49,13 @@ the response reports it in `read_as_exchange_symbol`. Two cases need care:
   fits, and `company_tickers` and the note list them. Check `company_tickers`
   and repeat the call with the full `.NS` ticker to get one company.
 
+FactIQ holds the earnings calls of the companies in India's Nifty 500 index.
+For most of them the calls start with the October to December 2024 quarter
+(`FY2025Q3`); for the Nifty 50 companies they go back further. BSE Ltd. and
+CDSL have no calls, and some other companies held no call or published no
+recording for a quarter, so start with `search_target="coverage"` to see the
+calls of one company.
+
 Indian fiscal years end in March, so `FY2026Q1` of an Indian company is
 April to June 2025.
 
