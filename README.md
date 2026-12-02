@@ -120,8 +120,9 @@ The agent can also read the stored text of one call, a page at a time: each
 question of the Q&A session with the analyst, the firm and every answer, or
 the prepared remarks in the order spoken.
 
-Coverage includes US-listed companies and companies listed in India and
-Switzerland. The agent checks the live coverage list before it answers.
+Coverage includes US-listed companies, the companies of India's Nifty 500
+index, and companies listed in Switzerland. The agent checks the live
+coverage list before it answers.
 
 Questions to try:
 
