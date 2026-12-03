@@ -115,16 +115,26 @@ and cite the result's `source_label`.
 
 ### How lexical retrieval behaves
 
-For a non-empty claims or pressure-points query, strict
-`websearch_to_tsquery` matches receive a ranking boost above a loose
-partial-match OR-of-tokens full-text tier. A returned row can therefore match
-only part of a multi-term
-query. If full-text search yields no rows, a trigram fallback catches typos and
+For a non-empty claims or pressure-points query with `ticker` or
+`company_name`, strict `websearch_to_tsquery` matches receive a ranking boost
+above a loose partial-match full-text tier of rows that hold any one query
+word. A returned row can therefore match only part of a multi-term query.
+
+With no company, the search returns the rows that hold all query words. When
+no row holds them all, it returns the rows that hold the most of them, and the
+result's `note` says how many of the words each row holds. With no company and
+very common words (`demand`), the search ranks only the rows of the most recent
+calls. The `note` then gives the dates of those calls and the `date_to` value
+that searches earlier calls. A search with `ticker` or `company_name`, or with
+more specific words, ranks the rows of all calls.
+
+If full-text search yields no rows, a trigram fallback catches typos and
 sub-word variants. This is lexical, not semantic retrieval:
 
 1. Start with concise, company-native terms rather than a long question.
 2. Read the returned statement or pressure row; do not infer topical support
-   from rank alone.
+   from rank alone. Read the result's `note`: it says when the rows hold only
+   some of the query words or come from the most recent calls only.
 3. Sweep genuine vocabulary alternatives (for example `capex`, `capital
    expenditure`, `capacity investment`) and segment/product names.
 4. Check coverage before describing an empty result. Say "no matching row in

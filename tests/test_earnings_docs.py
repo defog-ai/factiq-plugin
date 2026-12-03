@@ -37,6 +37,15 @@ class EarningsDocumentationContractTests(unittest.TestCase):
             self.assertNotIn(stale_claim, SKILL_EARNINGS.lower())
             self.assertNotIn(stale_claim, PLAYBOOK.lower())
 
+    def test_search_with_no_company_is_described(self):
+        for text in (SKILL_EARNINGS, PLAYBOOK_RETRIEVAL, SCHEMAS_EARNINGS):
+            normalized = " ".join(text.lower().split())
+            self.assertIn("any one query word", normalized)
+            self.assertIn("with no company", normalized)
+            self.assertIn("most recent calls", normalized)
+            self.assertIn("`date_to` value", normalized)
+            self.assertNotIn("or-of-tokens", normalized)
+
     def test_single_call_workflow_is_coverage_first_and_quarter_pinned(self):
         section = PLAYBOOK.split("### 1. Single-call earnings note", 1)[1].split(
             "### 2.", 1
