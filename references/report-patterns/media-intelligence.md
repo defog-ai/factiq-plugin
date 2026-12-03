@@ -26,8 +26,13 @@ For a non-empty query, retrieval stops at the first tier that returns
 candidates:
 
 1. strict full-text search (every query word);
-2. loose full-text search (most of the query words) if strict search is empty;
-3. trigram fallback if both full-text tiers are empty.
+2. loose full-text search (most of the query words) if strict search is empty.
+
+When both tiers are empty, the result has no rows. Claims and passages are not
+matched by similar spelling, so check the spelling of a query that returns
+nothing, and read the result's `note`: it says when the query holds only common
+words that the search leaves out. Only the `appearances` target also matches
+video titles and channel names of similar spelling.
 
 Every returned row must contain most of the query words, so a long
 natural-language question returns few or no rows. Search with one to three key
@@ -238,8 +243,8 @@ discussed.
 1. Check `coverage` for any named companies.
 2. Run a concise theme query with `search_target="search"` and
    `sort="relevance"`.
-3. Inspect `result_kind` and match quality. Do not silently treat a loose or
-   trigram result as support for every query term.
+3. Inspect `result_kind` and match quality. Do not silently treat a loose
+   result as support for every query term.
 4. Retry one or two company-native synonyms when recall matters.
 5. Drill down with `claims` for normalized decision-relevant positions and
    `passages` for broader context. Use `pressure_points` only for refusals.

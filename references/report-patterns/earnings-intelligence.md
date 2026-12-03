@@ -129,7 +129,12 @@ that searches earlier calls. A search with `ticker` or `company_name`, or with
 more specific words, ranks the rows of all calls.
 
 If full-text search yields no rows, a trigram fallback catches typos and
-sub-word variants. This is lexical, not semantic retrieval:
+sub-word variants. With `ticker` or `company_name` it reads all calls of the
+company. With no company it reads only the rows of the most recent calls: the
+`note` says so, gives the dates of those calls and the `date_to` value for
+earlier calls. A row of similar spelling can be unrelated to the query (the
+name of a company that is not covered returns rows on other words), so read
+each row. This is lexical, not semantic retrieval:
 
 1. Start with concise, company-native terms rather than a long question.
 2. Read the returned statement or pressure row; do not infer topical support
