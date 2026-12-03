@@ -35,6 +35,7 @@ possible matches. A company name passed in `ticker` is still read as
 a name; the response lists it under `read_as_company_name` and the
 note asks for `company_name` next time. `company_filter` is the old name of
 `ticker`; the tool still accepts it, but new calls should use `ticker`.
+`company` is accepted as another name for `ticker` or `company_name`.
 
 Companies listed in India are stored under the NSE symbol with the `.NS`
 suffix: `ticker="RELIANCE.NS"`, `ticker="TCS.NS"`, `ticker="M&M.NS"`. Use that
@@ -128,8 +129,26 @@ calls. The `note` then gives the dates of those calls and the `date_to` value
 that searches earlier calls. A search with `ticker` or `company_name`, or with
 more specific words, ranks the rows of all calls.
 
+Put a company in `ticker` or `company_name`, not in the query words. Most
+claims do not hold the name of their company, so a company name in the query
+does not select that company. With no company, a claims or pressure-points
+query that starts with the name of a stored company
+(`query="GoPro camera units shipped"`) returns no rows. The result has the
+field `query_names_company` (`name`, `tickers`, `calls_stored`), and its
+`note` gives the next call: `ticker="GPRO"` when calls of the company are
+held, or `search_company_filings` when only its filings are held. When the
+words are a theme and not a company (a query that starts with "Target" or
+"Next"), call again with `all_companies=true` to search the calls of all
+companies for the query words. `all_companies` has no effect with a company
+or on the other search targets.
+
 If full-text search yields no rows, a trigram fallback catches typos and
-sub-word variants. This is lexical, not semantic retrieval:
+sub-word variants. With `ticker` or `company_name` it reads all calls of the
+company. With no company it reads only the rows of the most recent calls: the
+`note` says so, gives the dates of those calls and the `date_to` value for
+earlier calls. A row of similar spelling can be unrelated to the query (the
+name of a company that is not covered returns rows on other words), so read
+each row. This is lexical, not semantic retrieval:
 
 1. Start with concise, company-native terms rather than a long question.
 2. Read the returned statement or pressure row; do not infer topical support

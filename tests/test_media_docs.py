@@ -66,13 +66,14 @@ class MediaDocumentationContractTests(unittest.TestCase):
         for retired_alias in ("`all`", "`videos`", "`companies`"):
             self.assertNotIn(retired_alias, SKILL_MEDIA)
 
-    def test_retrieval_is_deterministic_strict_loose_then_trigram(self):
+    def test_retrieval_is_deterministic_strict_then_loose(self):
         for text in (SKILL_MEDIA, PLAYBOOK, SCHEMAS_MEDIA):
             normalized = " ".join(text.casefold().split())
             self.assertIn("deterministic", normalized)
             self.assertIn("strict", normalized)
             self.assertIn("loose", normalized)
-            self.assertIn("trigram", normalized)
+            self.assertIn("not matched by similar spelling", normalized)
+            self.assertNotIn("trigram", normalized)
             self.assertIn("no serving-time model", normalized)
 
         all_media_docs = "\n".join((SKILL_MEDIA, PLAYBOOK, SCHEMAS_MEDIA, README))
