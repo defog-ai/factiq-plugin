@@ -593,10 +593,10 @@ in [`references/data/schemas.md`](references/data/schemas.md).
 
 | Region | Data |
 |---|---|
-| United States | BLS (employment, CPI, PPI, JOLTS, wages by occupation), BEA (GDP, income, PCE), Census (trade by product and partner, retail, housing, business formation), Federal Reserve (interest rates, money, bank balance sheets, industrial production), Treasury (debt, receipts, outlays, yield curve), EIA (energy), USDA ERS, BTS (transportation), weekly unemployment claims, FHFA house prices, CBO budget projections, IRS income statistics, CMS health spending, CDC measles data, H-1B and green-card applications by employer |
+| United States | BLS (employment, CPI, PPI, JOLTS, wages by occupation), BEA (GDP, income, PCE), Census (trade by product and partner, retail, housing, business formation), Federal Reserve (interest rates, money, bank balance sheets, industrial production), Treasury (debt, receipts, outlays, yield curve), EIA (energy), BTS (transportation), weekly unemployment claims, FHFA house prices, CBO budget projections, IRS income statistics, CMS health spending, CDC measles data, H-1B and green-card applications by employer |
 | Companies | SEC filings for US-listed companies and foreign filers; reports of companies listed in Germany, the UK, France, Switzerland, India, Japan, and South Korea; a stock screener; earnings-call statements; executive media appearances; live market data (quotes, fundamentals, FX, commodities); business news |
 | China | NBS macro indicators, GACC customs trade by product and partner |
-| India | MOSPI (CPI, WPI, IIP, GDP, labour force), RBI (banking, rates, forex, retail payments), DGCI&S trade by product and partner, Bengaluru road traffic (2026 onward, that one city only) |
+| India | MOSPI (CPI, WPI, IIP, GDP, labour force), RBI (banking, rates, forex, retail payments), DGCI&S trade by product and partner |
 | Japan, South Korea, Taiwan | Customs trade by product and partner |
 | European Union | Eurostat and ECB indicators, policy rates, greenhouse-gas emissions and the EU emissions-trading registry; Eurostat Comext monthly trade for all 27 member-state reporters, by CN8 product and partner country |
 | United Kingdom | ONS macro series, Bank of England rates and money, HMRC trade, road traffic, air-pollutant emissions and crop yields |
