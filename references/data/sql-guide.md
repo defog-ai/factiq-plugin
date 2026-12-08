@@ -100,11 +100,16 @@ response's `transformed_query` shows it), so it runs through the index. The
 rewrite covers WHERE clauses only — a pattern inside a projection
 (`SUM(CASE WHEN series_id LIKE '%\_5700' THEN value END)`) is untouched, and
 is fine *only if* the WHERE clause already narrows the rows. The same pattern
-against the small `series` catalog is always fast. (Exception: the Eurostat
-Comext country catalogs are not small — millions of series each — and their
-text collation defeats prefix-index use entirely; never pattern-scan
-`series_id` there. See the Comext section below.) When in doubt, resolve ids
-explicitly first:
+against the `series` catalog is fast when it holds three or more letters or
+digits in a row (`'%847150%'`, `'WEO\_%'`). In the largest catalogs (`census`,
+`imf`, `oews`, `uk`, `bls`, `eia`) a pattern whose letters or digits come only
+one or two at a time between `%` signs, or that has none (`'%CN%'`, `'%57%'`,
+`'%\_-'`), can take 9 to 17 seconds: use a longer part of the id. A pattern
+that matches most of a catalog (`'us\_census\_hs%'`) takes about 2 seconds in
+`census`. (Exception: the Eurostat Comext country catalogs hold millions of
+series each, and their text collation defeats prefix-index use entirely;
+never pattern-scan `series_id` there. See the Comext section below.) When in
+doubt, resolve ids explicitly first:
 
 ```sql
 -- Step 1 (fast): resolve the id list on the catalog
