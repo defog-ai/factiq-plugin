@@ -2,7 +2,9 @@
 name: factiq
 description: >
   Answer economic and financial data questions with FactIQ data: US and
-  international indicators, trade, markets, earnings calls, executive media,
+  international indicators, trade, markets, company filings (financial
+  statements, segments, KPIs, guidance), earnings-call transcripts, executive
+  media,
   central-bank speeches, minutes, and statements (what Fed, ECB, and other
   central-bank officials said), government readouts and briefings, business news, and satellite signals. Satellite coverage includes rainfall,
   fires, air quality, NDVI, heat, soil moisture, nighttime lights, reservoir
@@ -10,8 +12,7 @@ description: >
   Use for unemployment, inflation, GDP, wages, energy, trade flows, stocks,
   commodities, forex, earnings intelligence, drought and monsoon conditions,
   wildfires, economic charts and maps, and research reports.
-  Discover series, query read-only SQL, compute, then return a sourced answer or
-  local output.
+  Return a sourced answer or local output.
   If the FactIQ tools are not connected, ask the user to connect FactIQ
   (Claude apps: Customize → Plugins → FactIQ → Connect). A web answer is
   allowed; say that it is not FactIQ data.
