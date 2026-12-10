@@ -88,7 +88,11 @@ search_series(schema="census", terms=["BFS", "NAICS"])
 ```
 
 For dimensioned datasets, inspect NAICS and geography dimensions before
-fetching data:
+fetching data. The statement below reads every row of `dimensions`, so it is
+slow in `census`. When `get_data_catalog` lists `census` under
+`schemas_with_dimension_values`, run the same conditions on
+`census.dimension_values` and leave out the count (that table has no
+`series_id`):
 
 ```sql
 SELECT dimension_type, dimension_code, dimension_name, COUNT(*) AS series_count

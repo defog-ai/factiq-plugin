@@ -9,7 +9,7 @@ schemas stay reachable by qualified name (`korea_trade.series`,
 you actually need rather than pulling raw rows (see "Pivoting" and
 "Efficiency" below).
 
-## Table structure (identical in every schema)
+## Table structure
 
 - **`series`** — the catalog. Key columns: `series_id`, `series_title`,
   `human_friendly_title`, `human_friendly_description`, `dataset_code`,
@@ -78,8 +78,8 @@ Run these with `explore=true` so the server treats them as exploration.
 
 ## Search dimension labels in `dimension_values`
 
-A search for a word in the labels of `dimensions` reads a row for every
-series. In a large schema it is slow and can reach the 30-second limit.
+A search for a word in the labels of `dimensions` reads every row of that
+table. In a large schema it is slow and can reach the 30-second limit.
 `dimension_values` has one row for each different value, so the same search
 is fast. Use it in a schema that `get_data_catalog` lists under
 `schemas_with_dimension_values`.
@@ -300,7 +300,9 @@ The core guardrails:
 
 - For trade schemas other than Comext, filter with `dimensions` (`partner`,
   `flow`, `commodity`, `hs_level`) instead of parsing series IDs. Comext uses
-  the indexed workflow below.
+  the indexed workflow below. The trade schemas that are not `census` have no
+  `dimension_values`. When `schemas_with_dimension_values` names `census`,
+  find a commodity code by its name there first.
 - Use exactly one HS level in an aggregation. HS-6 is the default for
   cross-country comparison; national 8/10-digit lines are finer detail and must
   not be summed with HS-6 rows.
