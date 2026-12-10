@@ -114,7 +114,7 @@ All FactIQ tools are MCP tools provided by the `factiq` MCP server.
 
 | Tool | Purpose |
 |---|---|
-| `get_data_catalog` (`schemas?`, `full?`) | Per-schema index + the shared table DDL. **Call once per session before anything else.** `full=true` returns the heavy per-dataset dump (rarely needed — use `describe_dataset`). Schemas listed under `schemas_without_data` have no rows — skip them. |
+| `get_data_catalog` (`schemas?`, `full?`) | Per-schema index + the shared table DDL. **Call once per session before anything else.** `full=true` returns the heavy per-dataset dump (rarely needed — use `describe_dataset`). Schemas listed under `schemas_without_data` have no rows — skip them. Schemas listed under `schemas_with_dimension_values` also have the table `dimension_values` (see `references/data/sql-guide.md`). |
 | `search_datasets` (`query`, `schemas?`, `limit?`) | Keyword (not semantic) ranking of datasets across all schemas. **The first discovery step** — find the right `schema` + `dataset_code`. |
 | `describe_dataset` (`schema`, `dataset_code`) | Full metadata for one dataset: topic, methodology, base-change notice, dimensions, example series. Call after `search_datasets`. |
 | `search_series` (`schema`, `terms`, `limit?`, `include_compound?`) | Series-level title-substring search within one schema (`terms` is a list — prefer short stems). Includes `COMPOUND::` series. A schema name that FactIQ does not have (`"fred"`) returns an error that lists the closest datasets for the search words, with their schemas; send the call again with one of those schemas. `search_series`, `get_series`, `describe_dataset` and `search_datasets` all give this error, and `get_data_catalog` lists every schema. |
@@ -368,6 +368,9 @@ with the task; never block on it.
    example series, then find the exact series with `search_series` (substring —
    prefer short stems like `rare`, not `rare earth`) or exploration SQL
    (`run_sql` with `explore=true`) on the `series` and `dimensions` tables.
+   In a schema that `get_data_catalog` lists under
+   `schemas_with_dimension_values`, search dimension labels by a word in its
+   `dimension_values` table first (see `references/data/sql-guide.md`).
    For multi-source stories, actually fetch data from 2+ schemas.
    Satellite-derived series live in two schemas: `portwatch` (daily shipping —
    chokepoints, ports, country trade estimates) and `satellite` (nighttime

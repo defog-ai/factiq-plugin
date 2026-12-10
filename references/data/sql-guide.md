@@ -9,7 +9,7 @@ schemas stay reachable by qualified name (`korea_trade.series`,
 you actually need rather than pulling raw rows (see "Pivoting" and
 "Efficiency" below).
 
-## Table structure (identical in every schema)
+## Table structure
 
 - **`series`** — the catalog. Key columns: `series_id`, `series_title`,
   `human_friendly_title`, `human_friendly_description`, `dataset_code`,
@@ -18,13 +18,22 @@ you actually need rather than pulling raw rows (see "Pivoting" and
   (`timeseries` or `tabular`), `tabular_columns`.
 - **`data_points`** — `series_id`, `time` (date), `value` (numeric).
 - **`dimensions`** — `series_id`, `dimension_type`, `dimension_code`,
-  `dimension_name`. Useful for discovery when titles are uninformative.
+  `dimension_name`. Useful for discovery when titles are uninformative. It
+  has one row for each series and dimension, so it is large. In a schema that
+  has `dimension_values` (next item), search labels there first.
+- **`dimension_values`** — `dataset_code`, `dimension_type`, `dimension_code`,
+  `dimension_name`: one row for each different value of a dataset, with no
+  `series_id`. Only some large schemas have it. The `get_data_catalog` result
+  names them in `schemas_with_dimension_values`. Use the table only in a
+  schema on that list. In any other schema, or when the result has no such
+  field, search `dimensions`.
 - **`tabular_data`** — JSONB `row_data` per row, for `data_type = 'tabular'`
   series only.
 - **`compound_series`** — curated derived series with ids like
   `COMPOUND::...`. Fetch them with the `get_series` tool, not raw SQL.
 
-The `get_data_catalog` tool returns the full DDL.
+The `get_data_catalog` tool returns the full DDL. The DDL does not include
+`dimension_values`.
 
 ## Always-true conventions
 
@@ -66,6 +75,53 @@ FROM series WHERE dataset_code ILIKE '<dataset>' LIMIT 5
 ```
 
 Run these with `explore=true` so the server treats them as exploration.
+
+## Search dimension labels in `dimension_values`
+
+A search for a word in the labels of `dimensions` reads every row of that
+table. In a large schema it is slow and can reach the 30-second limit.
+`dimension_values` has one row for each different value, so the same search
+is fast. Use it in a schema that `get_data_catalog` lists under
+`schemas_with_dimension_values`.
+
+Find the values whose label has a word. Use a short stem of the word:
+
+```sql
+SELECT dataset_code, dimension_type, dimension_code, dimension_name
+FROM census.dimension_values
+WHERE dimension_name ILIKE '%steel%'
+LIMIT 20
+```
+
+List the dimension types and codes of one dataset. Replace `<dataset>` with a
+`dataset_code` from `series`, in lower case as it is stored:
+
+```sql
+SELECT dimension_type, dimension_code, dimension_name
+FROM census.dimension_values
+WHERE dataset_code = '<dataset>'
+ORDER BY dimension_type, dimension_code
+LIMIT 50
+```
+
+`dimension_values` holds no series. To get the series of a value, take its
+exact `dimension_type` and `dimension_code` from the result and read
+`dimensions`, joined to `series` for the dataset:
+
+```sql
+SELECT s.series_id, s.human_friendly_title
+FROM census.dimensions d
+JOIN census.series s ON s.series_id = d.series_id
+WHERE s.dataset_code = '<dataset>'
+  AND d.dimension_type = '<dimension_type>'
+  AND d.dimension_code = '<dimension_code>'
+LIMIT 20
+```
+
+In a schema without `dimension_values`, search `dimensions` for the word: it
+has the same columns `dimension_type`, `dimension_code` and `dimension_name`,
+and also `series_id`. The Eurostat Comext country schemas are the exception:
+never search their `dimensions` by value (see the Comext section below).
 
 ## Keep SQL simple and broad
 
@@ -244,7 +300,9 @@ The core guardrails:
 
 - For trade schemas other than Comext, filter with `dimensions` (`partner`,
   `flow`, `commodity`, `hs_level`) instead of parsing series IDs. Comext uses
-  the indexed workflow below.
+  the indexed workflow below. The trade schemas that are not `census` have no
+  `dimension_values`. When `schemas_with_dimension_values` names `census`,
+  find a commodity code by its name there first.
 - Use exactly one HS level in an aggregation. HS-6 is the default for
   cross-country comparison; national 8/10-digit lines are finer detail and must
   not be summed with HS-6 rows.
