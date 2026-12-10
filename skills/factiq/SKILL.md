@@ -368,6 +368,9 @@ with the task; never block on it.
    example series, then find the exact series with `search_series` (substring —
    prefer short stems like `rare`, not `rare earth`) or exploration SQL
    (`run_sql` with `explore=true`) on the `series` and `dimensions` tables.
+   In a schema that `get_data_catalog` lists under
+   `schemas_with_dimension_values`, search dimension labels by a word in its
+   `dimension_values` table first (see `references/data/sql-guide.md`).
    For multi-source stories, actually fetch data from 2+ schemas.
    Satellite-derived series live in two schemas: `portwatch` (daily shipping —
    chokepoints, ports, country trade estimates) and `satellite` (nighttime
