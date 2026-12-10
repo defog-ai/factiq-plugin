@@ -118,6 +118,11 @@ WHERE s.dataset_code = '<dataset>'
 LIMIT 20
 ```
 
+Match `dimension_code` with `=` or `IN`: an exact code is found fast, unless
+very many series have that code. A pattern on the code (`LIKE '85%'`) reads
+every row of `dimensions`, or every row of the named `dimension_type`, which
+takes seconds in a large schema.
+
 In a schema without `dimension_values`, search `dimensions` for the word: it
 has the same columns `dimension_type`, `dimension_code` and `dimension_name`,
 and also `series_id`. The Eurostat Comext country schemas are the exception:
