@@ -131,7 +131,11 @@ class MediaDocumentationContractTests(unittest.TestCase):
                 rf"\| `{target}` \|.*(?:Empty query|inventory)",
             )
         self.assertIn("reaches 50 rows", SKILL_MEDIA_REFERENCE)
-        self.assertIn("never query the gated", SKILL_MEDIA_REFERENCE.casefold())
+        self.assertIn(
+            "The one `transcripts` table that `run_sql` reads is "
+            "`transcripts.appearance_claims`",
+            " ".join(SKILL_MEDIA_REFERENCE.split()),
+        )
         self.assertNotIn("aggregate or compute in SQL", SKILL_MEDIA_REFERENCE)
 
     def test_evidence_and_workflows_prevent_false_quotes(self):

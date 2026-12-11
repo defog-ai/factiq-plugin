@@ -323,7 +323,12 @@ rows is a sample, and `counts` counts every matching claim. Then read
 If a result reaches 50 rows or says `has_more`, read the next page with
 `offset=next_offset`, or narrow by ticker, person, show, channel, target,
 appearance type, institution or country, claim family, or date window.
-Never query the gated `transcripts` schema or ask for a full transcript.
+Do not ask for a full transcript. The one `transcripts` table that `run_sql`
+reads is `transcripts.appearance_claims`: one row per claim, with
+`verbatim_quote`, `speaker`, `claim_family`, `topic_path`, and the
+`published_at`, `event_date`, and `institution` of its appearance. Use it
+for a breakdown that `counts` does not give, such as claims per month for
+one institution and claim family.
 
 Media findings are sourced paraphrases. Attribute person, company/ticker when
 available, publication date, title/channel, and the timestamped link. For an

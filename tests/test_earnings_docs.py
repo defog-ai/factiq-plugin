@@ -93,7 +93,13 @@ class EarningsDocumentationContractTests(unittest.TestCase):
         cap_guidance = SKILL.split(
             "Every row-returning tool (`run_sql`, `get_series`,", 1
         )[1].split("### Publishing", 1)[0]
-        self.assertIn("Never query the gated `transcripts` schema", cap_guidance)
+        normalized = " ".join(cap_guidance.split())
+        self.assertIn("Do not ask for a full transcript.", normalized)
+        self.assertIn(
+            "The one `transcripts` table that `run_sql` reads is "
+            "`transcripts.appearance_claims`",
+            normalized,
+        )
         self.assertIn("bounded searches", cap_guidance)
         self.assertNotIn("aggregate or compute in SQL", cap_guidance)
 

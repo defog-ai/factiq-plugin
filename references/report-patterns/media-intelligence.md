@@ -193,8 +193,26 @@ Every call returns at most 50 rows in one page. When the result says
 `has_more`, read the next page with `offset=next_offset`, or narrow with
 `company`, `person`, `show`, `channel`, target, `appearance_type`,
 `institution`, `country`, `claim_family`, or a smaller publication-date
-window and synthesize bounded calls. Never use `run_sql` against the gated
-`transcripts` schema or promise a complete transcript dump.
+window and synthesize bounded calls. Do not promise a complete transcript
+dump.
+
+For a breakdown that `counts` does not give, `run_sql` can count the rows
+of `transcripts.appearance_claims`, the one `transcripts` table it reads.
+Each claim has the `published_at`, `event_date`, and `institution` of its
+appearance, with `speaker`, `claim_family`, and `topic_path`; `event_date`
+and `institution` are null for podcasts and videos. An `institution` value
+is the full name of one publisher ("Federal Reserve Bank of New York" is not
+"Federal Reserve"), so list the names before you filter:
+
+```sql
+SELECT date_trunc('month', published_at)::date AS month, claim_family, count(*)
+FROM transcripts.appearance_claims
+WHERE institution = 'Federal Reserve'
+  AND published_at >= DATE '2026-01-01'
+  AND search_tsv @@ websearch_to_tsquery('english', 'tariffs')
+GROUP BY 1, 2
+ORDER BY 1, 3 DESC;
+```
 
 ## Evidence Discipline
 
