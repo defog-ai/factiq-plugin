@@ -128,7 +128,7 @@ it is, and do not present it as the other side's words.
 
 ## Targets and Result Shapes
 
-Use the six canonical `search_target` values:
+Use the canonical `search_target` values:
 
 | Target | Use | Result shape | Empty `query` |
 |---|---|---|---|
@@ -138,6 +138,7 @@ Use the six canonical `search_target` values:
 | `pressure_points` | Stored refusal and declined-to-confirm rows | Structured refusal rows | Recent refusal rows |
 | `appearances` | Browse the video-level catalog | Video metadata rows | Recent catalog rows |
 | `coverage` | Test company-level structured-corpus coverage | Company inventory rows | Company inventory |
+| `counts` | Count the claims that `claims` finds, for trends, counts, and rankings | `total_claims`, claims per month, `by_speaker`, `by_publisher` | Counts every claim that matches the filters |
 
 `pressure_points` is not a complete map of interviewer questions or every
 Q&A exchange. It contains the structured refusal/declined-to-confirm subset.
@@ -164,7 +165,7 @@ The public shapes differ:
 | Parameter | Guidance |
 |---|---|
 | `query` | One to three key words; a row must contain most of them. Empty strings browse according to the target table above |
-| `search_target` | One of the six values in the table above |
+| `search_target` | One of the values in the table above |
 | `company` | Comma-separated tickers and company names, mixed freely (`"NVDA,OpenAI,Federal Reserve"`). A stored ticker matches the appearance's company or a section subject with that ticker; any other value is matched as the name of a company, institution, or organisation a section is about, ignoring punctuation, a leading "The", and corporate suffixes (`"NVIDIA Corp."` finds NVIDIA; `"open ai"` finds OpenAI; `"Alphabet"` also reaches GOOGL rows). The result records `company_tickers`, `company_names`, `company_matched`, and `company_unmatched`; a value that matches nothing returns no rows and up to five possible matches under `company_unmatched`, not an error. The `appearances` and `coverage` targets also match every value, upper-cased, against the entity references of claims (products, rivals, partners such as `"CUDA"` or `"ChatGPT"`); a value found only there still filters those targets and is listed under `company_references`. Alternate spellings can return different `appearances` or `coverage` rows because reference names are matched exactly (`"open ai"` and `"OpenAI"` select the same subject but not the same references); the claims rows are the same |
 | `company_filter` | Old name of `company`, still accepted with the same behaviour; the response note asks for a plugin update. Do not pass both |
 | `person` | Case-insensitive name substring over finding and/or appearance speaker metadata |
@@ -276,7 +277,9 @@ discussed.
    passage card or refusal.
 4. Report unequal coverage and lexical misses. Do not convert more returned
    rows into “greater executive emphasis” without a denominator and sampling
-   argument.
+   argument. For counts by month, speaker, or publisher, call
+   `search_target="counts"` with the same query and filters: it counts every
+   matching claim, not one page of rows.
 
 ### 5. Media versus earnings
 
