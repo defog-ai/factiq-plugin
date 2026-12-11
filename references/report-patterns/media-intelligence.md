@@ -214,6 +214,11 @@ GROUP BY 1, 2
 ORDER BY 1, 3 DESC;
 ```
 
+A `search_tsv` condition is checked claim by claim after the other
+conditions, so give it an `institution` or a short `published_at` range. To
+count the claims that hold some words across all publishers, use
+`search_target="counts"`.
+
 ## Evidence Discipline
 
 `canonical_paraphrase` is a normalized public-safe paraphrase, not a

@@ -328,7 +328,7 @@ reads is `transcripts.appearance_claims`: one row per claim, with
 `verbatim_quote`, `speaker`, `claim_family`, `topic_path`, and the
 `published_at`, `event_date`, and `institution` of its appearance. Use it
 for a breakdown that `counts` does not give, such as claims per month for
-one institution and claim family.
+one institution and claim family. No other `transcripts` table is readable.
 
 Media findings are sourced paraphrases. Attribute person, company/ticker when
 available, publication date, title/channel, and the timestamped link. For an
