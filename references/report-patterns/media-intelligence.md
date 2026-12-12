@@ -179,7 +179,7 @@ The public shapes differ:
 | `show` | Case-insensitive substring of a podcast show name (`"Odd Lots"`). Returns only podcast episodes. The exact stored show names for a company are listed by `coverage`, so read it first when the name is unknown |
 | `channel` | Case-insensitive substring of a YouTube channel name (`"Bloomberg Television"`). Returns only YouTube videos. When more than one of `show`, `channel`, and `institution` is given, rows that match any of them are returned: `show="Bloomberg", channel="Bloomberg"` returns Bloomberg podcast episodes and Bloomberg YouTube videos in one call. The exact stored channel names for a company are listed by `coverage` |
 | `limit` | One page of 1-50 rows; default 15 |
-| `offset` | Ranked rows to skip before the page; default 0. `limit=15, offset=15` returns rows 16-30 of the same ranking. Every result carries `has_more` and, when more rows follow, `next_offset`; pass that as `offset` for the next page |
+| `offset` | Ranked rows to skip before the page; default 0. `limit=15, offset=15` returns rows 16-30 of the same ranking. Every result carries `has_more` and, when more rows follow, `next_offset`; pass that as `offset` for the next page, with the other parameters unchanged. `row_count` is the number of matching rows; when `row_count_is_minimum` is true more rows can match, and `truncated` stays true on the last page |
 
 Detail does not change catalog rows.
 A `claim_family` filter suppresses passage-card retrieval from blended
@@ -189,8 +189,12 @@ matching structured claims for `appearances` or `coverage`. With
 returns raw transcript text, caption/evidence spans, extraction prompts, or
 other internal provenance.
 
-Every call returns at most 50 rows in one page. When the result says
-`has_more`, read the next page with `offset=next_offset`, or narrow with
+Every call returns at most 50 rows in one page. A relevance search ranks its
+best 400 rows, and `pages_stop_at` says where its pages stop; to read further
+rows, use `sort="newest"` or a narrower search. For a comparison, read every
+page, or tell the user that the answer covers only the rows that you read.
+When the result says `has_more`, read the next page with the same parameters
+and `offset=next_offset`, or narrow with
 `company`, `person`, `show`, `channel`, target, `appearance_type`,
 `institution`, `country`, `claim_family`, or a smaller publication-date
 window and synthesize bounded calls. Never use `run_sql` against the gated
@@ -261,8 +265,8 @@ discussed.
    needs confirmation.
 3. Search the theme with explicit `sort="newest"`.
 4. If the window is large, split it into non-overlapping date ranges, or
-   page through one ranking with `offset=next_offset`, rather than relying
-   on one capped result.
+   page through one ranking with `offset=next_offset` until `has_more` is
+   false, rather than relying on one page.
 5. Order findings by publication date and preserve venue, audience, and topic
    context. A wording difference between paraphrases is not evidence of a tone
    or position change.
