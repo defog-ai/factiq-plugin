@@ -132,7 +132,11 @@ class MediaDocumentationContractTests(unittest.TestCase):
             )
         self.assertIn("If a result says `has_more`", SKILL_MEDIA_REFERENCE)
         self.assertIn("`pages_stop_at`", SKILL_MEDIA_REFERENCE)
-        self.assertIn("never query the gated", SKILL_MEDIA_REFERENCE.casefold())
+        self.assertIn(
+            "The one `transcripts` table that `run_sql` reads is "
+            "`transcripts.appearance_claims`",
+            " ".join(SKILL_MEDIA_REFERENCE.split()),
+        )
         self.assertNotIn("aggregate or compute in SQL", SKILL_MEDIA_REFERENCE)
 
     def test_evidence_and_workflows_prevent_false_quotes(self):

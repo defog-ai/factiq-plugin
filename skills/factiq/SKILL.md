@@ -203,8 +203,8 @@ rows**, but the remedy is tool-specific:
   trend, a count or a comparison, read every page, or tell the user that the
   answer covers only the rows that you read. To read the whole text of one call, use
   `search_target="transcript"` and read the next page with
-  `offset=next_offset` while the result says `has_more`. Never query the gated
-  `transcripts` schema with `run_sql`.
+  `offset=next_offset` while the result says `has_more`. `run_sql` cannot
+  read earnings calls: never query them in the gated `transcripts` schema.
 - For media, narrow by ticker, person, show, channel, institution, dates,
   target, appearance type, and claim family, or read the next page with the
   same parameters and `offset=next_offset` while the result says `has_more`.
@@ -336,7 +336,12 @@ appearance type, institution or country, claim family, or date window.
 rows, and `pages_stop_at` says where; use `sort="newest"` to read further. For
 a comparison, read every page, or tell the user that the answer covers only
 the rows that you read.
-Never query the gated `transcripts` schema or ask for a full transcript.
+Do not ask for a full transcript. The one `transcripts` table that `run_sql`
+reads is `transcripts.appearance_claims`: one row per claim, with
+`verbatim_quote`, `speaker`, `claim_family`, `topic_path`, and the
+`published_at`, `event_date`, and `institution` of its appearance. Use it
+for a breakdown that `counts` does not give, such as claims per month for
+one institution and claim family. No other `transcripts` table is readable.
 
 Media findings are sourced paraphrases. Attribute person, company/ticker when
 available, publication date, title/channel, and the timestamped link. For an
