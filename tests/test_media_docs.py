@@ -130,7 +130,8 @@ class MediaDocumentationContractTests(unittest.TestCase):
                 SKILL_MEDIA_REFERENCE,
                 rf"\| `{target}` \|.*(?:Empty query|inventory)",
             )
-        self.assertIn("reaches 50 rows", SKILL_MEDIA_REFERENCE)
+        self.assertIn("If a result says `has_more`", SKILL_MEDIA_REFERENCE)
+        self.assertIn("`pages_stop_at`", SKILL_MEDIA_REFERENCE)
         self.assertIn(
             "The one `transcripts` table that `run_sql` reads is "
             "`transcripts.appearance_claims`",
