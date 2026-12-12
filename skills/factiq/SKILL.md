@@ -115,7 +115,7 @@ All FactIQ tools are MCP tools provided by the `factiq` MCP server.
 | Tool | Purpose |
 |---|---|
 | `get_data_catalog` (`schemas?`, `full?`) | Per-schema index + the shared table DDL. **Call once per session before anything else.** `full=true` returns the heavy per-dataset dump (rarely needed — use `describe_dataset`). Schemas listed under `schemas_without_data` have no rows — skip them. Schemas listed under `schemas_with_dimension_values` also have the table `dimension_values` (see `references/data/sql-guide.md`). |
-| `search_datasets` (`query`, `schemas?`, `limit?`) | Keyword (not semantic) ranking of datasets across all schemas. **The first discovery step** — find the right `schema` + `dataset_code`. |
+| `search_datasets` (`query`, `schemas?`, `limit?`) | Keyword (not semantic) ranking of datasets across all schemas. **The first discovery step** — find the right `schema` + `dataset_code`. When no ranked dataset has every search word in its title or topic, `series_title_matches` lists datasets whose series titles hold all the words, each with example series to read with `get_series`; `series_title_matches_unread` lists datasets whose series could not be read in time (search them with `search_series`). |
 | `describe_dataset` (`schema`, `dataset_code`) | Full metadata for one dataset: topic, methodology, base-change notice, dimensions, example series. Call after `search_datasets`. |
 | `search_series` (`schema`, `terms`, `limit?`, `include_compound?`) | Series-level title-substring search within one schema (`terms` is a list — prefer short stems). Includes `COMPOUND::` series. A schema name that FactIQ does not have (`"fred"`) returns an error that lists the closest datasets for the search words, with their schemas; send the call again with one of those schemas. `search_series`, `get_series`, `describe_dataset` and `search_datasets` all give this error, and `get_data_catalog` lists every schema. |
 | `run_sql` (`schema`, `sql`, `question?`, `explore?`, `auto_retry?`, `page?`) | Read-only SELECT against one schema. The power tool for joins, pivots, aggregation. `page` works on the `nasa_fires` schema only, where individual rows are the answer; everywhere else, aggregate. |
@@ -366,7 +366,11 @@ with the task; never block on it.
    not every dataset. Skip schemas under `schemas_without_data`. (You rarely
    need `full=true`; use `describe_dataset` for detail on one dataset.)
 2. **Find datasets, then drill in.** Call `search_datasets` to rank datasets
-   across all schemas by keyword — the primary discovery step. Survey every
+   across all schemas by keyword — the primary discovery step. The ranking
+   reads dataset titles and topics. When no ranked dataset has every search
+   word, read `series_title_matches`: a dataset with a general title (for
+   example a producer price index) can hold the series you need, such as
+   deep sea freight or eggs. Survey every
    schema that could be relevant before committing: for India check both
    `mospi` and `rbi`; for the US check `bls`, `bea`, `census`; energy means
    `eia`. Once a dataset looks right, `describe_dataset` for its dimensions and
