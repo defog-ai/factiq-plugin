@@ -105,11 +105,14 @@ calls of a company and ignores `date_from` and `date_to`.
 With a company, a `claims` or `pressure_points` row needs only one of the
 query words, and the rows that match the whole query come first. The result
 counts both (`rows_matching_whole_query`, `rows_matching_some_words`).
-`rows_by_call` gives the number of matching rows of each call (`ticker`,
-`fiscal_period`, `calendar_date`), most recent call first, for 12 calls or
-fewer, and `calls_with_rows` is the number of all calls that hold a matching
-row. A call that is not in `rows_by_call` has no matching row: say that, and
-do not say that the call is not held.
+`calls_with_rows` is the number of calls that hold a matching row.
+`rows_by_call` gives the number of matching rows of each of those calls
+(`ticker`, `fiscal_period`, `calendar_date`), most recent call first; when
+there are more than 12, it lists only the 12 most recent. When
+`rows_by_call` has as many entries as `calls_with_rows`, a call that is not
+in it has no matching row: say that, and do not say that the call is not
+held. When it has fewer entries, a call earlier than its last entry can hold
+matching rows; pass `date_to` or `quarter_filter` to count them.
 
 `claims` and `pressure_points` return one page of at most `limit` rows (50 or
 fewer). Each page gives `row_count`, the number of matching rows; with no

@@ -37,8 +37,9 @@ and `words_required`, the fewest of them that a returned row holds. With
 `person`, `institution` or `country`, `filter_facts` gives the stored claims
 that these filters keep without the query words: their number, their first
 and last publication date, the speaker names or institutions with the most
-claims, and the number of claims that hold each query word. When the date
-range holds no such claim, `all_dates` gives the same counts without the date
+claims, and the number of claims that hold each query word. When the call
+has a date filter and the date range holds no such claim, or no claim in it
+holds a query word, `all_dates` gives the same counts without the date
 filters. A result of 1 to 4 rows has the same fields when the call has one of
 those three filters and either two or more query words or `company`. Read
 these counts before you tell the user that nothing is held on a person or an
