@@ -26,16 +26,39 @@ For a non-empty query, retrieval stops at the first tier that returns
 candidates:
 
 1. strict full-text search (every query word);
-2. loose full-text search (most of the query words) if strict search is empty.
+2. loose full-text search (more than half of the query words) if strict
+   search is empty;
+3. the rows that hold the most query words, with `partial_match: true`, if no
+   row holds more than half.
 
-When both tiers are empty, the result has no rows. Claims and passages are not
+When no row holds a query word, the result has no rows, and its `note` says
+why. `match_rule` gives the word stems that the search made from the query
+and `words_required`, the fewest of them that a returned row holds. With
+`person`, `institution` or `country`, `filter_facts` gives the stored claims
+that these filters keep without the query words: their number, their first
+and last publication date, the speaker names or institutions with the most
+claims, and the number of claims that hold each query word. When the date
+range holds no such claim, `all_dates` gives the same counts without the date
+filters. A result of 1 to 4 rows has the same fields when the call has one of
+those three filters and either two or more query words or `company`. Read
+these counts before you tell the user that nothing is held on a person or an
+institution. A `counts` call with no matching claim returns `total_claims: 0`
+with the same fields.
+
+`person` matches a part of a name, so a family name can return the rows of
+several people. `matched_speakers` lists the speaker names of the rows that
+the search read, each with its number of rows. When `every_matching_row_read`
+is false, the search stopped at its row limit and the rows that it did not
+read can be under other names. Read the `speaker` column of each row.
+
+Claims and passages are not
 matched by similar spelling, so check the spelling of a query that returns
 nothing, and read the result's `note`: it says when the query holds only common
 words that the search leaves out. Only the `appearances` target also matches
 video titles and channel names of similar spelling.
 
-Every returned row must contain most of the query words, so a long
-natural-language question returns few or no rows. Search with one to three key
+A returned row holds every query word or, when no row does, more than half
+of them, so a long natural-language question returns few or no rows. Search with one to three key
 words, such as `export controls` or `inflation outlook`, and move the rest of
 the question into filters: the speaker in `person`, the publisher in
 `institution`, and the kind of document in `appearance_type`. A lower-tier row
