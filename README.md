@@ -229,7 +229,9 @@ three financial statements:
 - **Filing text**: passages of a company's own filing text, found by a word
   or phrase search. For a US company the text is the business section, the
   risk factors, MD&A, the notes to the financial statements, the share
-  and dividend section of the annual report, and earnings press releases. For a company listed in
+  and dividend section of the annual report, and earnings press releases. For a
+  foreign company that files with the SEC the text also holds its 6-K reports
+  and its 40-F annual report, with their exhibits. For a company listed in
   Germany, the UK, France, Switzerland, or India the text is the pages of its
   PDF reports, and each passage gives its page.
 - **Officers and directors**: who is chief executive, chief financial
