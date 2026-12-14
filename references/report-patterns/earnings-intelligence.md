@@ -98,8 +98,18 @@ the calls held on or before that date; use it when the question is about a
 past date. A stored call with no call date is then left out, and the note
 gives the count. `transcript` does not return a call held after the date or a
 call with no call date; its error lists the calls held by the date.
-`disclosure_profile` is built from all calls of a company and ignores
-`date_to`.
+`date_from` (`YYYY-MM-DD`) keeps the calls held on or after its date in the
+same way; pass both for a date range. `disclosure_profile` is built from all
+calls of a company and ignores `date_from` and `date_to`.
+
+With a company, a `claims` or `pressure_points` row needs only one of the
+query words, and the rows that match the whole query come first. The result
+counts both (`rows_matching_whole_query`, `rows_matching_some_words`).
+`rows_by_call` gives the number of matching rows of each call (`ticker`,
+`fiscal_period`, `calendar_date`), most recent call first, for 12 calls or
+fewer, and `calls_with_rows` is the number of all calls that hold a matching
+row. A call that is not in `rows_by_call` has no matching row: say that, and
+do not say that the call is not held.
 
 `claims` and `pressure_points` return one page of at most `limit` rows (50 or
 fewer). Each page gives `row_count`, the number of matching rows; with no
