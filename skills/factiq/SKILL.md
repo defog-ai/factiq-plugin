@@ -153,9 +153,12 @@ rows**, but the remedy is tool-specific:
   A `risk_changes` result also has `risk_reports`: one entry for each
   annual and quarterly report, with `status` (`compared`, `first_read`,
   `no_risk_section` or `not_read`), the number of risk factors read and the
-  number of change rows. A compared report with no rows is not shown to be
-  unchanged: a risk factor that keeps its heading and whose text length
-  changes by fewer than 200 characters is not compared.
+  number of change rows. A compared annual report also has
+  `small_edits_compared`. When it is true, every risk factor whose text
+  differs from the earlier report was examined. When it is false, a risk
+  factor that keeps its heading and whose text length changes by fewer than
+  200 characters was not examined, so such a report with no rows is not
+  shown to be unchanged.
   `dropped_differences` lists the differences that were examined and judged
   not to be a change of risk, each with its `reason`; its
   `reader_cited_text` was not checked against the report, so do not quote
