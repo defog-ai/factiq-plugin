@@ -1,4 +1,6 @@
+import hashlib
 import json
+import re
 import struct
 import subprocess
 import unittest
@@ -156,6 +158,52 @@ class DirectorySubmissionReadinessTests(unittest.TestCase):
         self.assertIn(".github", excluded)
         for name in release_files():
             self.assertFalse(name.endswith(".py"), name)
+
+    def test_release_images_are_the_same_as_in_the_live_directory_version(self):
+        # The directory refuses a version with an image or font that its
+        # review cannot check ("Images or fonts that can't be checked"). It
+        # accepts an image that is byte for byte the same as in the live
+        # version, v0.41.1 (c055457). That version holds one image, the logo.
+        # To add or change an image, an Anthropic reviewer must approve the
+        # version. Then update this list.
+        live_images = {
+            "assets/factiq-logo.png": (
+                "3b7bc0447b0612514780bc363f5a205710ef66de15daed4524ac4624998161e3"
+            ),
+        }
+        binary_suffixes = {
+            ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".svg",
+            ".woff", ".woff2", ".ttf", ".otf", ".eot",
+        }
+        release_images = {
+            name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+            for name in release_files()
+            if Path(name).suffix.lower() in binary_suffixes
+        }
+        self.assertEqual(release_images, live_images)
+
+    def test_readme_shows_the_animation_by_a_full_url_with_a_commit(self):
+        # The animation is not on the release branch, so a relative link
+        # would break in the copy of the README that the directory reads.
+        # The URL names a commit, so a published version keeps its animation
+        # when the file on main changes.
+        animation = "assets/factiq-claude-code-demo.gif"
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn(animation, release_exclude_paths())
+        self.assertTrue((ROOT / animation).is_file())
+        pinned = re.compile(
+            r"https://raw\.githubusercontent\.com/defog-ai/factiq-plugin/"
+            r"[0-9a-f]{40}/" + re.escape(animation)
+        )
+        self.assertEqual(len(pinned.findall(readme)), 1)
+        # No other link to a file that the release branch does not hold.
+        rest = pinned.sub("", readme)
+        for excluded in release_exclude_paths():
+            self.assertNotRegex(
+                rest,
+                r"""[(\s"'=]\.?/?""" + re.escape(excluded) + r"(/|\b)",
+                excluded,
+            )
 
     def test_claude_and_codex_versions_stay_in_sync(self):
         claude = json.loads(
