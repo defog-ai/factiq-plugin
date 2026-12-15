@@ -1,5 +1,6 @@
 import hashlib
 import json
+import re
 import struct
 import subprocess
 import unittest
@@ -181,19 +182,28 @@ class DirectorySubmissionReadinessTests(unittest.TestCase):
         }
         self.assertEqual(release_images, live_images)
 
-    def test_readme_shows_the_animation_from_main_by_its_full_url(self):
+    def test_readme_shows_the_animation_by_a_full_url_with_a_commit(self):
         # The animation is not on the release branch, so a relative link
         # would break in the copy of the README that the directory reads.
+        # The URL names a commit, so a published version keeps its animation
+        # when the file on main changes.
+        animation = "assets/factiq-claude-code-demo.gif"
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("assets/factiq-claude-code-demo.gif", release_exclude_paths())
-        self.assertTrue((ROOT / "assets" / "factiq-claude-code-demo.gif").is_file())
-        self.assertIn(
-            "](https://raw.githubusercontent.com/defog-ai/factiq-plugin/main/"
-            "assets/factiq-claude-code-demo.gif)",
-            readme,
+        self.assertIn(animation, release_exclude_paths())
+        self.assertTrue((ROOT / animation).is_file())
+        pinned = re.compile(
+            r"https://raw\.githubusercontent\.com/defog-ai/factiq-plugin/"
+            r"[0-9a-f]{40}/" + re.escape(animation)
         )
-        self.assertNotIn("](assets/", readme)
-        self.assertNotIn("](./assets/", readme)
+        self.assertEqual(len(pinned.findall(readme)), 1)
+        # No other link to a file that the release branch does not hold.
+        rest = pinned.sub("", readme)
+        for excluded in release_exclude_paths():
+            self.assertNotRegex(
+                rest,
+                r"""[(\s"'=]\.?/?""" + re.escape(excluded) + r"(/|\b)",
+                excluded,
+            )
 
     def test_claude_and_codex_versions_stay_in_sync(self):
         claude = json.loads(
