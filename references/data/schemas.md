@@ -3,7 +3,7 @@
 Static overview. The `get_data_catalog` tool returns the live, authoritative
 catalog with full per-dataset descriptions — run it before relying on this
 file. Admin-only schemas do not appear in the catalog, and requests to them
-return 403. The `filings` schema is open to every account but is not in the
+return 403. The `filings` schema can be queried but is not in the
 catalog either: it has no `series`/`data_points` tables. Its row under United
 States lists the tables to use.
 
