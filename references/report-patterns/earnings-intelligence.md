@@ -35,6 +35,7 @@ possible matches. A company name passed in `ticker` is still read as
 a name; the response lists it under `read_as_company_name` and the
 note asks for `company_name` next time. `company_filter` is the old name of
 `ticker`; the tool still accepts it, but new calls should use `ticker`.
+`company` is accepted as another name for `ticker` or `company_name`.
 
 Companies listed in India are stored under the NSE symbol with the `.NS`
 suffix: `ticker="RELIANCE.NS"`, `ticker="TCS.NS"`, `ticker="M&M.NS"`. Use that
@@ -48,6 +49,13 @@ the response reports it in `read_as_exchange_symbol`. Two cases need care:
   (`ticker="RELIANCE"` fits Reliance Inc., `RS`) selects every company it
   fits, and `company_tickers` and the note list them. Check `company_tickers`
   and repeat the call with the full `.NS` ticker to get one company.
+
+FactIQ holds the earnings calls of the companies in India's Nifty 500 index.
+For most of them the calls start with the October to December 2024 quarter
+(`FY2025Q3`); for the Nifty 50 companies they go back further. BSE Ltd. and
+CDSL have no calls, and some other companies held no call or published no
+recording for a quarter, so start with `search_target="coverage"` to see the
+calls of one company.
 
 Indian fiscal years end in March, so `FY2026Q1` of an Indian company is
 April to June 2025.
@@ -79,8 +87,8 @@ evidence management did not discuss a topic.
 
 | `search_target` | What `query` does | Applicable filters and returned detail |
 |---|---|---|
-| `claims` | Ranked lexical search; `query=""` browses rows | `ticker` or `company_name`, exact `quarter_filter`, `claim_family` (primary or secondary family), `section`, `detail`, and `limit`. Every row includes `transcript_id`, `source_block_index`, `qa_turn_id`, and `source_link`; `detail=true` adds `structured_fields`, secondary families, period/horizon, conviction, denominator, and the `falsifiable` flag. |
-| `pressure_points` | Ranked lexical search; `query=""` browses Q&A pressure rows | `ticker` or `company_name`, exact `quarter_filter`, `claim_family` (the linked family), `detail`, and `limit`. Every row includes the same transcript locator and source-link fields. `section` is ignored because every row is Q&A. `detail=true` adds `tone_note`. |
+| `claims` | Ranked lexical search; `query=""` browses rows | `ticker` or `company_name`, exact `quarter_filter`, `claim_family` (primary or secondary family), `section`, `detail`, `limit`, and `offset`. Every row includes `transcript_id`, `source_block_index`, `qa_turn_id`, and `source_link`; `detail=true` adds `structured_fields`, secondary families, period/horizon, conviction, denominator, and the `falsifiable` flag. |
+| `pressure_points` | Ranked lexical search; `query=""` browses Q&A pressure rows | `ticker` or `company_name`, exact `quarter_filter`, `claim_family` (the linked family), `detail`, `limit`, and `offset`. Every row includes the same transcript locator and source-link fields. `section` is ignored because every row is Q&A. `detail=true` adds `tone_note`. |
 | `disclosure_profile` | No text search: direct company lookup | Uses the first `ticker` value, the first ticker resolved from `company_name`, or `query` as the ticker. It is accumulated at company level. `quarter_filter` is ignored; `claim_family`, `section`, `detail`, and `limit` are also ignored. |
 | `coverage` | No theme search: corpus inventory | `ticker` or `company_name`, and `limit`, apply. `query`, `quarter_filter`, `claim_family`, `section`, and `detail` do not narrow the inventory. |
 | `transcript` | No text search: the stored text of one call, in pages | One company (`ticker` or `company_name`) and the exact `quarter_filter` are required. `section` is `qa` (default: up to 10 exchanges per page, each whole with `qa_turn_id`, `asker`, `asker_role`, `firm`, `question`, and `answers` with `speaker`, `role`, and `text`; a page ends before the exchange that takes it over 40,000 characters), `prepared_remarks`, or `all` (turns in the order spoken, each with `speaker`, `role`, `firm`, and its whole `text`; about 12,000 characters and at most 50 turns per page). `offset` selects the page. `query`, `claim_family`, `detail`, and `limit` are ignored. |
@@ -90,13 +98,32 @@ the calls held on or before that date; use it when the question is about a
 past date. A stored call with no call date is then left out, and the note
 gives the count. `transcript` does not return a call held after the date or a
 call with no call date; its error lists the calls held by the date.
-`disclosure_profile` is built from all calls of a company and ignores
-`date_to`.
+`date_from` (`YYYY-MM-DD`) keeps the calls held on or after its date in the
+same way; pass both for a date range. `disclosure_profile` is built from all
+calls of a company and ignores `date_from` and `date_to`.
 
-`claims`, `pressure_points`, `disclosure_profile`, and `coverage` return at
-most 50 rows and have no next page. `coverage` counts are inventory metadata,
-not proof that a quarter-pinned claim browse returned every row in that call.
-Never route around the cap with `run_sql` on `transcripts`; that schema is
+With a company, a `claims` or `pressure_points` row needs only one of the
+query words, and the rows that match the whole query come first. The result
+counts both (`rows_matching_whole_query`, `rows_matching_some_words`).
+`calls_with_rows` is the number of calls that hold a matching row.
+`rows_by_call` gives the number of matching rows of each of those calls
+(`ticker`, `fiscal_period`, `calendar_date`), most recent call first; when
+there are more than 12, it lists only the 12 most recent. When
+`rows_by_call` has as many entries as `calls_with_rows`, a call that is not
+in it has no matching row: say that, and do not say that the call is not
+held. When it has fewer entries, a call earlier than its last entry can hold
+matching rows; pass `date_to` or `quarter_filter` to count them.
+
+`claims` and `pressure_points` return one page of at most `limit` rows (50 or
+fewer). Each page gives `row_count`, the number of matching rows; with no
+company and more rows to come it is a minimum, and `row_count_is_minimum` is
+true. While `has_more` is true, call again with the same parameters and
+`offset=next_offset` (`offset` can be at most 1,000). No row is repeated or
+left out between pages. For a trend, a count or a comparison, read every
+page, or tell the user that the answer covers only the rows that you read.
+`disclosure_profile` and `coverage` return at most 50 rows and have no next
+page. `coverage` counts are inventory metadata, not a count of the claims
+that a search returns. Never use `run_sql` on `transcripts`; that schema is
 gated. To read the whole text of one call, use `search_target="transcript"`:
 every page gives `total_exchanges`, `total_turns`, the turns of each section
 under `sections`, `has_more`, and `next_offset`. Call again with
@@ -108,16 +135,44 @@ and cite the result's `source_label`.
 
 ### How lexical retrieval behaves
 
-For a non-empty claims or pressure-points query, strict
-`websearch_to_tsquery` matches receive a ranking boost above a loose
-partial-match OR-of-tokens full-text tier. A returned row can therefore match
-only part of a multi-term
-query. If full-text search yields no rows, a trigram fallback catches typos and
-sub-word variants. This is lexical, not semantic retrieval:
+For a non-empty claims or pressure-points query with `ticker` or
+`company_name`, strict `websearch_to_tsquery` matches receive a ranking boost
+above a loose partial-match full-text tier of rows that hold any one query
+word. A returned row can therefore match only part of a multi-term query.
+
+With no company, the search returns the rows that hold all query words. When
+no row holds them all, it returns the rows that hold the most of them, and the
+result's `note` says how many of the words each row holds. With no company and
+very common words (`demand`), the search ranks only the rows of the most recent
+calls. The `note` then gives the dates of those calls and the `date_to` value
+that searches earlier calls. A search with `ticker` or `company_name`, or with
+more specific words, ranks the rows of all calls.
+
+Put a company in `ticker` or `company_name`, not in the query words. Most
+claims do not hold the name of their company, so a company name in the query
+does not select that company. With no company, a claims or pressure-points
+query that starts with the name of a stored company
+(`query="GoPro camera units shipped"`) returns no rows. The result has the
+field `query_names_company` (`name`, `tickers`, `calls_stored`), and its
+`note` gives the next call: `ticker="GPRO"` when calls of the company are
+held, or `search_company_filings` when only its filings are held. When the
+words are a theme and not a company (a query that starts with "Target" or
+"Next"), call again with `all_companies=true` to search the calls of all
+companies for the query words. `all_companies` has no effect with a company
+or on the other search targets.
+
+If full-text search yields no rows, a trigram fallback catches typos and
+sub-word variants. With `ticker` or `company_name` it reads all calls of the
+company. With no company it reads only the rows of the most recent calls: the
+`note` says so, gives the dates of those calls and the `date_to` value for
+earlier calls. A row of similar spelling can be unrelated to the query (the
+name of a company that is not covered returns rows on other words), so read
+each row. This is lexical, not semantic retrieval:
 
 1. Start with concise, company-native terms rather than a long question.
 2. Read the returned statement or pressure row; do not infer topical support
-   from rank alone.
+   from rank alone. Read the result's `note`: it says when the rows hold only
+   some of the query words or come from the most recent calls only.
 3. Sweep genuine vocabulary alternatives (for example `capex`, `capital
    expenditure`, `capacity investment`) and segment/product names.
 4. Check coverage before describing an empty result. Say "no matching row in
@@ -134,15 +189,15 @@ sub-word variants. This is lexical, not semantic retrieval:
    `search_target="claims"`, `ticker="MU"`,
    `quarter_filter="<exact FY...Q...>"`, `detail=true`, `limit=50`. Never omit
    `quarter_filter`: an unpinned browse can mix calls. A pinned empty browse
-   returns rows in spoken/source order. If 50 rows return, state that the cap
-   may omit additional extracted claims; even a shorter result is a claim-graph
+   returns rows in spoken/source order. While `has_more` is true, read the next
+   page with `offset=next_offset`; even every page together is a claim-graph
    view, not a raw or guaranteed-complete transcript. When the note needs the
    whole question of an analyst and the whole answer, or every exchange of the
    call, read `search_target="transcript"` for the same ticker and quarter,
    page by page.
 3. Fetch the same call's Q&A dynamics: `query=""`,
    `search_target="pressure_points"`, with the same ticker and exact quarter,
-   `detail=true`, `limit=50`. Disclose the same cap caveat when relevant. The
+   `detail=true`, `limit=50`, and read every page the same way. The
    `response_quality` distribution and any `refused_number` rows are the
    "what the Street couldn't get" section.
 4. Use `search_target="disclosure_profile"` as a ticker-level, unquartered
@@ -233,7 +288,7 @@ the data contradicts or cannot yet test the claim.
    its ticker and fiscal period and do not invent a link.
 4. Distinguish a changed claim from a retrieval gap: "no matching extracted
    row in FY2026Q2" is not "management stopped discussing it." Disclose the
-   coverage window and any 50-row cap hit for every quarter.
+   coverage window for every quarter, and read every page of each quarter.
 
 ### 6. Q&A pressure analysis ("what is the Street trying to find out?")
 

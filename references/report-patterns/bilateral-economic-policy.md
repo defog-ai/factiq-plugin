@@ -96,7 +96,12 @@ following dimensions unless the user narrows the question:
 5. For policy details, use current official sources where possible: trade and
    industry ministries, investment-promotion agencies, central banks,
    statistical agencies, customs authorities, WTO/UNCTAD/OECD/World Bank/IMF
-   pages, official FTA/CEPA pages, and government press releases.
+   pages, official FTA/CEPA pages, and government press releases. For what
+   each government said about the other (readouts of leaders' calls and
+   meetings, joint statements, foreign-ministry briefings), search
+   `search_media_appearances` with `country` set to each side's ISO code and
+   the partner country's name as the query. The covered governments are the
+   US, the UK, India, China, Russia, Japan, Taiwan, and Brazil.
 6. For third-country context, use current official sources from the relevant
    third country or multilateral institution first. Use news or private
    analysis only when official sources do not cover the issue, and label the

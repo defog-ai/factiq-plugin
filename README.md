@@ -5,7 +5,7 @@ and Codex sourced data about companies, markets, and economies. The agent
 searches the data, runs read-only SQL, does the calculation, and returns an
 answer with links to the sources, a chart, or a report.
 
-![A Claude Code session with the FactIQ plugin. The user types "Does the data back up what Nvidia says about data center demand, use factiq". Claude runs five FactIQ calls: it searches Nvidia's earnings call, Jensen Huang's interviews, Nvidia's company filings, and the US datasets on construction spending, and then runs SQL on the US Census Bureau data. It answers with a table. The CFO's statement on the earnings call that data center revenue increased 18% in the quarter to $89 billion is next to the 10-Q figure: $89.0 billion, up 18.3% on the quarter and 117% on the year. Jensen Huang's statement on the All-In podcast that venture funding for AI is creating demand for data centers is next to the US Census Bureau figure: private data center construction at an annual rate of $96.5 billion in September 2026, up 90% on the year.](assets/factiq-claude-code-demo.gif)
+![A Claude Code session with the FactIQ plugin. The user types "Does the data back up what Nvidia says about data center demand, use factiq". Claude runs five FactIQ calls: it searches Nvidia's earnings call, Jensen Huang's interviews, Nvidia's company filings, and the US datasets on construction spending, and then runs SQL on the US Census Bureau data. It answers with a table. The CFO's statement on the earnings call that data center revenue increased 18% in the quarter to $89 billion is next to the 10-Q figure: $89.0 billion, up 18.3% on the quarter and 117% on the year. Jensen Huang's statement on the All-In podcast that venture funding for AI is creating demand for data centers is next to the US Census Bureau figure: private data center construction at an annual rate of $96.5 billion in September 2026, up 90% on the year.](https://raw.githubusercontent.com/defog-ai/factiq-plugin/db8d85dc92c469511cbd2c7f9e49f9ff0b56f4f6/assets/factiq-claude-code-demo.gif)
 
 The animation shows one question in Claude Code, the steps that Claude runs,
 and the answer. The answer uses four kinds of data: an earnings call, a
@@ -120,8 +120,9 @@ The agent can also read the stored text of one call, a page at a time: each
 question of the Q&A session with the analyst, the firm and every answer, or
 the prepared remarks in the order spoken.
 
-Coverage includes US-listed companies and companies listed in India and
-Switzerland. The agent checks the live coverage list before it answers.
+Coverage includes US-listed companies, the companies of India's Nifty 500
+index, and companies listed in Switzerland. The agent checks the live
+coverage list before it answers.
 
 Questions to try:
 
@@ -225,9 +226,15 @@ three financial statements:
 - **Risk-factor changes**: the risks that a US company added, changed, or
   removed in its annual report compared with the year before, with the changed
   passage quoted.
-- **Filing text**: passages of a US company's own filing text (the business
-  section, the risk factors, MD&A, and earnings press releases), found by a
-  word or phrase search.
+- **Filing text**: passages of a company's own filing text, found by a word
+  or phrase search. For a US company the text is the business section, the
+  risk factors, MD&A, the notes to the financial statements, the share
+  and dividend section of the annual report, and earnings press releases. For a
+  foreign company that files with the SEC the text holds the description of
+  the business and the operating review of its 20-F annual report, its 6-K
+  reports, and its 40-F annual report, with their exhibits. For a company listed in
+  Germany, the UK, France, Switzerland, or India the text is the pages of its
+  PDF reports, and each passage gives its page.
 - **Officers and directors**: who is chief executive, chief financial
   officer, or director of a US company now, and the appointments and
   departures the company reported in Form 8-K, each with its date and quote.
@@ -589,10 +596,10 @@ in [`references/data/schemas.md`](references/data/schemas.md).
 
 | Region | Data |
 |---|---|
-| United States | BLS (employment, CPI, PPI, JOLTS, wages by occupation), BEA (GDP, income, PCE), Census (trade by product and partner, retail, housing, business formation), Federal Reserve (interest rates, money, bank balance sheets, industrial production), Treasury (debt, receipts, outlays, yield curve), EIA (energy), USDA ERS, BTS (transportation), weekly unemployment claims, FHFA house prices, CBO budget projections, IRS income statistics, CMS health spending, CDC measles data, H-1B and green-card applications by employer |
+| United States | BLS (employment, CPI, PPI, JOLTS, wages by occupation), BEA (GDP, income, PCE), Census (trade by product and partner, retail, housing, business formation), Federal Reserve (interest rates, money, bank balance sheets, industrial production), Treasury (debt, receipts, outlays, yield curve), EIA (energy), BTS (transportation), weekly unemployment claims, FHFA house prices, CBO budget projections, IRS income statistics, CMS health spending, CDC measles data, H-1B and green-card applications by employer |
 | Companies | SEC filings for US-listed companies and foreign filers; reports of companies listed in Germany, the UK, France, Switzerland, India, Japan, and South Korea; a stock screener; earnings-call statements; executive media appearances; live market data (quotes, fundamentals, FX, commodities); business news |
 | China | NBS macro indicators, GACC customs trade by product and partner |
-| India | MOSPI (CPI, WPI, IIP, GDP, labour force), RBI (banking, rates, forex, retail payments), DGCI&S trade by product and partner, Bengaluru road traffic (2026 onward, that one city only) |
+| India | MOSPI (CPI, WPI, IIP, GDP, labour force), RBI (banking, rates, forex, retail payments), DGCI&S trade by product and partner |
 | Japan, South Korea, Taiwan | Customs trade by product and partner |
 | European Union | Eurostat and ECB indicators, policy rates, greenhouse-gas emissions and the EU emissions-trading registry; Eurostat Comext monthly trade for all 27 member-state reporters, by CN8 product and partner country |
 | United Kingdom | ONS macro series, Bank of England rates and money, HMRC trade, road traffic, air-pollutant emissions and crop yields |
