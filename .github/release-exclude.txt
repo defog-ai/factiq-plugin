@@ -7,7 +7,6 @@ tests
 # does not hold, unless a reviewer checks it. The README shows this file by a
 # full URL that names a commit on main.
 assets/factiq-claude-code-demo.gif
-# The logo for Codex. The Claude plugin directory takes its icon from
-# .claude-plugin/icon.png, which holds the same image. The release branch
-# holds no other image.
+# The logo for Codex. The Claude plugin directory refuses each version
+# that holds an image, so the release branch holds no image.
 assets/factiq-logo.png
