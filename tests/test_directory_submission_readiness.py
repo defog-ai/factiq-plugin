@@ -90,7 +90,7 @@ class DirectorySubmissionReadinessTests(unittest.TestCase):
         )
         self.assertEqual(plugin["license"], "MIT")
         self.assertEqual(plugin["privacyPolicyUrl"], "https://www.factiq.com/privacy")
-        self.assertEqual(plugin["icon"], "./assets/factiq-logo.png")
+        self.assertEqual(plugin["icon"], "./.claude-plugin/icon.png")
         self.assertTrue((ROOT / plugin["icon"]).is_file())
         self.assertTrue(plugin["keywords"])
         self.assertTrue(marketplace["description"])
@@ -159,28 +159,32 @@ class DirectorySubmissionReadinessTests(unittest.TestCase):
         for name in release_files():
             self.assertFalse(name.endswith(".py"), name)
 
-    def test_release_images_are_the_same_as_in_the_live_directory_version(self):
+    def test_release_holds_one_image_the_icon_at_the_directory_path(self):
         # The directory refuses a version with an image or font that its
         # review cannot check ("Images or fonts that can't be checked"). It
-        # accepts an image that is byte for byte the same as in the live
-        # version, v0.41.1 (c055457). That version holds one image, the logo.
-        # To add or change an image, an Anthropic reviewer must approve the
-        # version. Then update this list.
-        live_images = {
-            "assets/factiq-logo.png": (
-                "3b7bc0447b0612514780bc363f5a205710ef66de15daed4524ac4624998161e3"
-            ),
-        }
+        # refused v0.50.26, which held only assets/factiq-logo.png. Its
+        # validation asks for the icon at .claude-plugin/icon.png. So the
+        # release branch holds that one image and no other. The icon is the
+        # same image as the logo that Codex reads from assets/ on main.
+        icon = ".claude-plugin/icon.png"
         binary_suffixes = {
             ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".svg",
             ".woff", ".woff2", ".ttf", ".otf", ".eot",
         }
-        release_images = {
-            name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+        release_images = [
+            name
             for name in release_files()
             if Path(name).suffix.lower() in binary_suffixes
-        }
-        self.assertEqual(release_images, live_images)
+        ]
+        self.assertEqual(release_images, [icon])
+        self.assertEqual(
+            (ROOT / icon).read_bytes(),
+            (ROOT / "assets" / "factiq-logo.png").read_bytes(),
+        )
+        self.assertEqual(
+            hashlib.sha256((ROOT / icon).read_bytes()).hexdigest(),
+            "3b7bc0447b0612514780bc363f5a205710ef66de15daed4524ac4624998161e3",
+        )
 
     def test_readme_shows_the_animation_by_a_full_url_with_a_commit(self):
         # The animation is not on the release branch, so a relative link
