@@ -115,6 +115,8 @@ class DirectorySubmissionReadinessTests(unittest.TestCase):
         # ICO image, any file that starts with #!, and package manager
         # configuration. It holds a version for review when a file is over
         # 256 KiB or the plugin has more than 512 files.
+        # The file policy accepts images, but the automatic review refuses
+        # them: see test_release_holds_no_image_and_no_font.
         allowed_suffixes = {
             ".md", ".txt", ".json", ".yaml", ".yml",
             ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico",
