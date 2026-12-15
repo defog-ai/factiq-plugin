@@ -3,3 +3,7 @@
 # tests/test_directory_submission_readiness.py both read this file.
 tests
 .github
+# The README animation. The directory refuses an image that the live version
+# does not hold, unless a reviewer checks it. The README shows this file from
+# main by its full URL.
+assets/factiq-claude-code-demo.gif
