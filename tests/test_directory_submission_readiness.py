@@ -181,6 +181,9 @@ class DirectorySubmissionReadinessTests(unittest.TestCase):
             (ROOT / icon).read_bytes(),
             (ROOT / "assets" / "factiq-logo.png").read_bytes(),
         )
+        # These are the bytes of the logo in the live version, v0.41.1
+        # (c055457). A changed image needs a new review in the directory, so
+        # change this value only when you mean to change the image.
         self.assertEqual(
             hashlib.sha256((ROOT / icon).read_bytes()).hexdigest(),
             "3b7bc0447b0612514780bc363f5a205710ef66de15daed4524ac4624998161e3",
