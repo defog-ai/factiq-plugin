@@ -502,6 +502,11 @@ access for scripts, CI, Claude Code, and Codex.
 - **One tool that sends a message.** `send_feedback` sends a short report,
   written by the agent, to the FactIQ team when a FactIQ result looks wrong.
   It changes no data. Every other tool only reads data.
+- **What an account can read.** An account can have a monthly number of tool
+  calls, and some data can be outside its access. A result then says so instead
+  of showing fewer rows with no reason. See
+  [factiq.com/pricing](https://www.factiq.com/pricing) and
+  [your settings page](https://www.factiq.com/settings).
 - **Local outputs only.** Charts and reports are files written in your own
   workspace. The plugin does not publish them anywhere.
 - The plugin has no hooks and runs nothing when it is installed.
