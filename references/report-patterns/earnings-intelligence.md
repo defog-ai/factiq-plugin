@@ -321,8 +321,8 @@ Summary states the synthesis with numbers. Then: (1) what management said —
 guidance table + quote panels; (2) what the data says — verification charts,
 filed vs. spoken; (3) what the Street pressed on — pressure points and
 refusals; (4) watch-list — the falsifiers and when they print (next earnings
-date, next macro release). Fetch the `earnings` style guide
-(`get_style_guides(["earnings"])`) and follow it: verbatim-only quotes with
+date, next macro release). Read the earnings-call style rules in
+`references/earnings-style.md` and follow them: verbatim-only quotes with
 speaker/role/ticker/period, spoken-vs-filed source labels, quote panels not
 quote-filled text panels.
 
