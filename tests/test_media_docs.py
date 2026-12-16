@@ -4,7 +4,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = (ROOT / "skills/factiq/SKILL.md").read_text(encoding="utf-8")
+MEDIA = (ROOT / "references/data/media.md").read_text(encoding="utf-8")
 PLAYBOOK = (
     ROOT / "references/report-patterns/media-intelligence.md"
 ).read_text(encoding="utf-8")
@@ -23,12 +23,8 @@ CODEX_MANIFEST = json.loads(
     (ROOT / ".codex-plugin/plugin.json").read_text(encoding="utf-8")
 )
 
-SKILL_MEDIA = SKILL.split("| `search_media_appearances`", 1)[1].split(
-    "| `search_news`", 1
-)[0]
-SKILL_MEDIA_REFERENCE = SKILL.split(
-    "#### Media target/filter quick reference", 1
-)[1].split("### Publishing", 1)[0]
+SKILL_MEDIA = next(line for line in MEDIA.splitlines() if line.startswith("| `search_media_appearances`"))
+SKILL_MEDIA_REFERENCE = MEDIA.split("#### Media target/filter quick reference", 1)[1]
 SCHEMAS_MEDIA = next(
     line for line in SCHEMAS.splitlines() if "search_media_appearances" in line
 )

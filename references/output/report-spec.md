@@ -304,9 +304,9 @@ per narrative, and 5,000 characters for the summary.
 
 ## Workflow
 
-1. Do the full data work first with the MCP tools (`get_data_catalog` →
-   `search_datasets` / `describe_dataset` → `run_sql` / `get_series` → compute
-   locally). Every number in the report must come from data you fetched this
+1. Do the full data work first with the MCP tools. For official statistics,
+   use `search_datasets` and `describe_dataset` to find the series. Fetch them
+   with `get_series` or `run_sql` and compute locally. Every number in the report must come from data you fetched this
    session. Results cap at 50 rows — aggregate in SQL to the granularity each
    chart needs (a report chart wants ≤300 points anyway).
 2. Outline: 2–5 section claims, one or two charts each that prove the claim.

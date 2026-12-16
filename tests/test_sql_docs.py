@@ -5,6 +5,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = (ROOT / "skills/factiq/SKILL.md").read_text(encoding="utf-8")
+TOOLS = (ROOT / "references/data/tools.md").read_text(encoding="utf-8")
+WORKFLOW = (ROOT / "references/workflow.md").read_text(encoding="utf-8")
+RESEARCH = (ROOT / "references/output/research.md").read_text(encoding="utf-8")
 SQL_GUIDE = (ROOT / "references/data/sql-guide.md").read_text(encoding="utf-8")
 CHART_SPEC = (ROOT / "references/output/chart-spec.md").read_text(encoding="utf-8")
 REPORT_RULES = (ROOT / "references/report-patterns/README.md").read_text(
@@ -59,7 +62,7 @@ class PeriodAlignmentDocumentationTests(unittest.TestCase):
         self.assertIn("absent from the pivot, not a null", pivot)
 
     def test_skill_get_series_row_documents_transform(self):
-        row = next(line for line in SKILL.splitlines() if line.startswith("| `get_series`"))
+        row = next(line for line in TOOLS.splitlines() if line.startswith("| `get_series`"))
         self.assertIn("`transform?`", row)
         self.assertIn('transform="yoy_pct"', row)
         self.assertIn('"yoy_diff"', row)
@@ -67,7 +70,7 @@ class PeriodAlignmentDocumentationTests(unittest.TestCase):
         self.assertIn("`coverage_note`", row)
 
     def test_skill_workflow_and_subagent_template_forbid_row_offsets(self):
-        compute_step = SKILL.split("**Compute deterministically.**", 1)[1].split(
+        compute_step = WORKFLOW.split("**Compute deterministically.**", 1)[1].split(
             "\n5. ", 1
         )[0]
         self.assertIn("matched by date", compute_step)
@@ -75,14 +78,14 @@ class PeriodAlignmentDocumentationTests(unittest.TestCase):
         self.assertIn("never compare exact", compute_step)
         self.assertIn("never `LAG(value, 12)`", compute_step)
         self.assertIn("`missing_periods`", compute_step)
-        template = SKILL.split("You are a FactIQ research agent", 1)[1].split(
+        template = RESEARCH.split("You are a FactIQ research agent", 1)[1].split(
             "FINDINGS:", 1
         )[0]
         self.assertIn("never a 12-row offset", template)
         self.assertIn("coverage_note", template)
 
     def test_skill_errors_section_explains_coverage_note(self):
-        errors = SKILL.split("## Errors and limits", 1)[1].split("\n## ", 1)[0]
+        errors = TOOLS.split("## Errors and limits", 1)[1].split("\n## ", 1)[0]
         self.assertIn("**`coverage_note` on a result**", errors)
         self.assertIn("not an error", errors)
         self.assertIn("matching dates", errors)
@@ -97,6 +100,8 @@ class PeriodAlignmentDocumentationTests(unittest.TestCase):
         # or in text that names it as the wrong pattern.
         for name, text in (
             ("SKILL.md", SKILL),
+            ("workflow.md", WORKFLOW),
+            ("research.md", RESEARCH),
             ("chart-spec.md", CHART_SPEC),
             ("README.md", REPORT_RULES),
         ):
@@ -123,7 +128,7 @@ class ChartSpecRequiredKeysTests(unittest.TestCase):
     def test_id_is_not_a_required_key(self):
         required = CHART_SPEC.split("Required:", 1)[1].split("\n\n", 1)[0]
         self.assertNotIn("`id`", required)
-        self.assertNotIn("`id`", SKILL.split("required keys are", 1)[1].split(")", 1)[0])
+        self.assertNotIn("`id`", WORKFLOW.split("required keys are", 1)[1].split(")", 1)[0])
 
     def test_y_axis_label_form_is_stated(self):
         optional = CHART_SPEC.split("Optional:", 1)[1].split("\n\n", 1)[0]
@@ -135,7 +140,7 @@ class HsNamesTableTests(unittest.TestCase):
     TRADE = SQL_GUIDE.split("## HS trade datasets", 1)[1].split("### Eurostat", 1)[0]
 
     def test_docs_name_the_hs_names_table_and_the_left_join(self):
-        for text in (self.TRADE, SKILL):
+        for text in (self.TRADE, WORKFLOW):
             self.assertIn("`eu_comext_lookup.hs_names`", text)
             self.assertIn("LEFT JOIN", text)
             self.assertIn("`eu_comext_lookup.partner_aliases`", text)

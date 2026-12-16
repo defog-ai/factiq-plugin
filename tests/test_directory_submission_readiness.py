@@ -327,3 +327,16 @@ class DirectorySubmissionReadinessTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_main_skill_fits_one_read_and_links_to_local_references():
+    path = ROOT / "skills/factiq/SKILL.md"
+    assert path.stat().st_size <= 12_000
+    skill = path.read_text(encoding="utf-8")
+    assert "Skip `get_data_catalog` for a named company" in " ".join(skill.split())
+    for reference in (
+        "workflow.md", "output/research.md", "data/filings.md",
+        "data/calls.md", "data/media.md", "data/tools.md",
+    ):
+        assert f"references/{reference}" in skill
+        assert (ROOT / "references" / reference).is_file()
