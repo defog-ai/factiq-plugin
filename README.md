@@ -619,9 +619,9 @@ returns the live, authoritative version.
 
 Where the behavior lives — the files contributors will touch:
 
-- `skills/factiq/SKILL.md` — the skill definition and single source of truth
-  for the workflow. Auto-discovered by supported plugin clients from the
-  `skills/` directory
+- `skills/factiq/SKILL.md` — tool selection and rules for all questions.
+  Supported clients discover the skill in `skills/`. See
+  `references/workflow.md` for the detailed steps
 - `references/data/` — the data layer: SQL idioms (`sql-guide.md`) and the
   dataset schema overview (`schemas.md`)
 - `references/output/` — local output formats: ChartSpec (`chart-spec.md`) and

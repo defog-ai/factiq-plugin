@@ -3,14 +3,13 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = (ROOT / "skills/factiq/SKILL.md").read_text(encoding="utf-8")
+CALLS = (ROOT / "references/data/calls.md").read_text(encoding="utf-8")
+MEDIA = (ROOT / "references/data/media.md").read_text(encoding="utf-8")
+TOOLS = (ROOT / "references/data/tools.md").read_text(encoding="utf-8")
 PLAYBOOK = (
     ROOT / "references/report-patterns/earnings-intelligence.md"
 ).read_text(encoding="utf-8")
 SCHEMAS = (ROOT / "references/data/schemas.md").read_text(encoding="utf-8")
-SKILL_EARNINGS = SKILL.split("| `search_earnings_transcripts`", 1)[1].split(
-    "| `search_media_appearances`", 1
-)[0]
 PLAYBOOK_RETRIEVAL = PLAYBOOK.split("### How lexical retrieval behaves", 1)[1].split(
     "## The Six Workflows", 1
 )[0]
@@ -23,7 +22,7 @@ class EarningsDocumentationContractTests(unittest.TestCase):
     """Protect load-bearing earnings instructions from semantic drift."""
 
     def test_retrieval_describes_strict_loose_and_trigram_tiers(self):
-        for text in (SKILL_EARNINGS, PLAYBOOK_RETRIEVAL, SCHEMAS_EARNINGS):
+        for text in (CALLS, PLAYBOOK_RETRIEVAL, SCHEMAS_EARNINGS):
             normalized = " ".join(text.lower().split())
             self.assertIn("strict", normalized)
             self.assertIn("loose", normalized)
@@ -34,11 +33,11 @@ class EarningsDocumentationContractTests(unittest.TestCase):
             "full claim spine",
             "mostly the **latest call only**",
         ):
-            self.assertNotIn(stale_claim, SKILL_EARNINGS.lower())
+            self.assertNotIn(stale_claim, CALLS.lower())
             self.assertNotIn(stale_claim, PLAYBOOK.lower())
 
     def test_search_with_no_company_is_described(self):
-        for text in (SKILL_EARNINGS, PLAYBOOK_RETRIEVAL, SCHEMAS_EARNINGS):
+        for text in (CALLS, PLAYBOOK_RETRIEVAL, SCHEMAS_EARNINGS):
             normalized = " ".join(text.lower().split())
             self.assertIn("any one query word", normalized)
             self.assertIn("with no company", normalized)
@@ -83,16 +82,14 @@ class EarningsDocumentationContractTests(unittest.TestCase):
             self.assertIn(field, PLAYBOOK)
 
     def test_source_labels_name_the_earnings_call_not_the_ingestion_vendor(self):
-        for text in (SKILL_EARNINGS, PLAYBOOK, SCHEMAS_EARNINGS):
+        for text in (CALLS, PLAYBOOK, SCHEMAS_EARNINGS):
             normalized = " ".join(text.lower().split())
             self.assertIn("source_link.source_label", normalized)
             self.assertIn("earnings call transcript", normalized)
             self.assertIn("ingestion vendor", normalized)
 
     def test_bespoke_tool_cap_never_routes_to_transcript_sql(self):
-        cap_guidance = SKILL.split(
-            "Every row-returning tool (`run_sql`, `get_series`,", 1
-        )[1].split("### Publishing", 1)[0]
+        cap_guidance = MEDIA
         normalized = " ".join(cap_guidance.split())
         self.assertIn("Do not ask for a full transcript.", normalized)
         self.assertIn(
@@ -112,7 +109,7 @@ class EarningsDocumentationContractTests(unittest.TestCase):
         self.assertIn("calendar_date", cross_company)
 
     def test_indian_companies_use_the_nse_suffix(self):
-        for text in (SKILL_EARNINGS, PLAYBOOK):
+        for text in (CALLS, PLAYBOOK):
             normalized = " ".join(text.split())
             self.assertIn("TCS.NS", normalized)
             self.assertIn("read_as_exchange_symbol", normalized)
@@ -120,7 +117,7 @@ class EarningsDocumentationContractTests(unittest.TestCase):
             self.assertIn("INFY.NS", normalized)
 
     def test_swiss_companies_use_the_six_suffix(self):
-        for text in (SKILL_EARNINGS, PLAYBOOK):
+        for text in (CALLS, PLAYBOOK):
             normalized = " ".join(text.split())
             self.assertIn("NESN.SW", normalized)
             # ROP is Roper Technologies; Roche needs the suffix.
@@ -134,7 +131,7 @@ class EarningsDocumentationContractTests(unittest.TestCase):
         self.assertTrue(guide.is_file())
         self.assertIn("## Quoting discipline", guide.read_text(encoding="utf-8"))
         self.assertIn("references/earnings-style.md", " ".join(PLAYBOOK.split()))
-        self.assertIn("references/earnings-style.md", SKILL)
+        self.assertIn("references/earnings-style.md", TOOLS)
         for path in sorted(ROOT.glob("**/*.md")):
             if ".git" in path.parts:
                 continue
@@ -144,7 +141,7 @@ class EarningsDocumentationContractTests(unittest.TestCase):
             self.assertNotIn("Fetch the `earnings` style guide", text, path)
             self.assertNotIn("mostly the latest call", text.lower(), path)
         row = next(
-            line for line in SKILL.splitlines() if line.startswith("| `get_style_guides`")
+            line for line in TOOLS.splitlines() if line.startswith("| `get_style_guides`")
         )
         self.assertNotIn('`"earnings"`', row)
         self.assertIn('do not pass `"all"`', row)

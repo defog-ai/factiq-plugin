@@ -252,3 +252,18 @@ reports.
 Comext is the exception to the normal HS discovery method: do not filter its
 `dimensions` table by value. Search `eu_comext_lookup.product_codes`, construct
 exact series IDs, and query one reporter schema at a time.
+
+
+## Coverage across calls
+
+Use `date_from` and `date_to` to filter by call date.
+
+For a question about several calls of a company, set `rows_per_call` to the
+number of top matches needed from each call when this option is available.
+This is a sample. For a count or an exhaustive search, omit it and page
+through the results. Check `rows_by_call` for calls with zero rows on this
+page and use `quarter_filter` to search a specific period.
+
+If supported, use `compact=true` for quotes. Look up each `transcript_id`
+in `sources` for the call and source label. Each row has its own
+`source_url` and locator. For the full claim fields use `compact=false`.
