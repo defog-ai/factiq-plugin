@@ -126,6 +126,29 @@ class EarningsDocumentationContractTests(unittest.TestCase):
             # ROP is Roper Technologies; Roche needs the suffix.
             self.assertIn("ROP.SW", normalized)
 
+    def test_earnings_style_rules_are_a_file_of_the_plugin(self):
+        # The Claude plugin directory asked for this (appeal reply, 16 Dec
+        # 2026, rule 2.F): the plugin must hold the earnings style rules. It
+        # must not tell Claude to fetch them from the server and follow them.
+        guide = ROOT / "references/earnings-style.md"
+        self.assertTrue(guide.is_file())
+        self.assertIn("## Quoting discipline", guide.read_text(encoding="utf-8"))
+        self.assertIn("references/earnings-style.md", " ".join(PLAYBOOK.split()))
+        self.assertIn("references/earnings-style.md", SKILL)
+        for path in sorted(ROOT.glob("**/*.md")):
+            if ".git" in path.parts:
+                continue
+            text = " ".join(path.read_text(encoding="utf-8").split())
+            self.assertNotIn('get_style_guides(["earnings"])', text, path)
+            self.assertNotIn('Fetch `"earnings"`', text, path)
+            self.assertNotIn("Fetch the `earnings` style guide", text, path)
+            self.assertNotIn("mostly the latest call", text.lower(), path)
+        row = next(
+            line for line in SKILL.splitlines() if line.startswith("| `get_style_guides`")
+        )
+        self.assertNotIn('`"earnings"`', row)
+        self.assertIn('do not pass `"all"`', row)
+
 
 if __name__ == "__main__":
     unittest.main()

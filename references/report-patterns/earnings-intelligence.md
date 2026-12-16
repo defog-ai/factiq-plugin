@@ -321,8 +321,8 @@ Summary states the synthesis with numbers. Then: (1) what management said —
 guidance table + quote panels; (2) what the data says — verification charts,
 filed vs. spoken; (3) what the Street pressed on — pressure points and
 refusals; (4) watch-list — the falsifiers and when they print (next earnings
-date, next macro release). Fetch the `earnings` style guide
-(`get_style_guides(["earnings"])`) and follow it: verbatim-only quotes with
+date, next macro release). Read the earnings-call style rules in
+`references/earnings-style.md` and follow them: verbatim-only quotes with
 speaker/role/ticker/period, spoken-vs-filed source labels, quote panels not
 quote-filled text panels.
 
@@ -330,8 +330,9 @@ quote-filled text panels.
 
 - `assertion_status` is load-bearing: `analyst_hypothesized` belongs to the
   analyst; `mgmt_declined_to_confirm` is a refusal, and often the finding.
-- Only `verbatim_quote` may appear in quotation marks or quote panels. A
-  `[…]` inside it marks omitted transcript sentences between non-adjacent
+- Only `verbatim_quote` and the stored text of a transcript page may appear
+  in quotation marks or quote panels. A `[…]` inside a `verbatim_quote`
+  marks omitted transcript sentences between non-adjacent
   evidence spans; keep the marker exactly as returned and never close the gap
   into one continuous sentence.
   `canonical_statement` is normalized content for synthesis, not a quotation.
