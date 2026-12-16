@@ -142,6 +142,12 @@ class EarningsDocumentationContractTests(unittest.TestCase):
             self.assertNotIn('get_style_guides(["earnings"])', text, path)
             self.assertNotIn('Fetch `"earnings"`', text, path)
             self.assertNotIn("Fetch the `earnings` style guide", text, path)
+            self.assertNotIn("mostly the latest call", text.lower(), path)
+        row = next(
+            line for line in SKILL.splitlines() if line.startswith("| `get_style_guides`")
+        )
+        self.assertNotIn('`"earnings"`', row)
+        self.assertIn('do not pass `"all"`', row)
 
 
 if __name__ == "__main__":

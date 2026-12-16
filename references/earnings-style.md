@@ -1,5 +1,9 @@
 # FactIQ earnings-call style
 
+<!-- The rules for earnings-call answers. This file is part of the plugin, so
+that the plugin does not take these rules from the server. The server guide
+(routers/mcp/guides/earnings-style.md in worlddb) holds an older text. -->
+
 How to write about earnings-call intelligence — anything built from
 `search_earnings_transcripts` — so spoken claims stay distinguishable from
 filed facts and every quote stays traceable. Layered on the chart and report
@@ -7,9 +11,12 @@ guides; those still apply.
 
 ## Quoting discipline
 
-- **Verbatim means verbatim.** Only text from the `verbatim_quote` field may
-  appear inside quotation marks or a quote panel. Never paraphrase a
-  `canonical_statement` into a quote — use it unquoted in prose instead.
+- **Verbatim means verbatim.** Only two kinds of text may appear inside
+  quotation marks or a quote panel: the `verbatim_quote` field of a claim or
+  pressure-point row, and the stored text of a transcript page
+  (`search_target="transcript"`: `question`, the `text` of an answer, the
+  `text` of a turn). Never paraphrase a `canonical_statement` into a quote —
+  use it unquoted in prose instead.
 - **Preserve `[…]` exactly.** A `[…]` inside `verbatim_quote` marks omitted
   transcript sentences between non-adjacent evidence spans. Keep it when
   quoting, never drop it or close the gap into what reads as one continuous
@@ -17,6 +24,11 @@ guides; those still apply.
 - **Every quote carries its anchor**: speaker, role, ticker, and fiscal period
   ("Sanjay Mehrotra, CEO — MU FY2026Q3"). A quote without attribution is a
   defect, not a style choice.
+- **A pressure-point quote can hold two speakers.** The `verbatim_quote` of a
+  `pressure_points` row can join the analyst's question and management's
+  answer with `[…]`, and the row names its speakers. Give each part to the
+  person who said it. Never put the analyst's words under the name of the
+  executive.
 - **Check `assertion_status` before attributing.** `analyst_hypothesized`
   rows are an analyst's framing that management engaged with — attribute them
   to the analyst (the Q&A questioner), never to the company.
@@ -44,9 +56,12 @@ guided*. Never blur them:
 
 ## Guidance tables
 
-When a report tabulates guidance or claims, use exactly these columns where
+When a report lists guidance or claims in a table, use these columns where
 available: metric, period guided to, value/range, vs-prior (raised / cut /
 initiated / reiterated), speaker role, and source (fiscal period + section).
+A guidance scorecard (workflow 3 of
+`references/report-patterns/earnings-intelligence.md`) uses the columns of
+that workflow, which add spoken vs formal, actual, and verdict.
 Percentages without a stated denominator are not table data — keep them in
 prose with the `denominator` caveat, or omit them.
 
@@ -78,9 +93,10 @@ Every chart built to test a claim keeps the standard chart-guide rules
 
 ## Don't overreach
 
-- Coverage is per-ticker and mostly the latest call (`search_target:
-  "coverage"` shows exactly what exists) — never present a claims search as
-  "management has never said X"; say "not in covered calls".
+- Coverage differs by ticker. `search_target: "coverage"` shows which calls
+  exist (`calls_covered`, `earliest_period`, `latest_period`); do not assume
+  a number of calls. Never present a claims search as "management has never
+  said X"; say "not in covered calls".
 - Relevance is lexical, not semantic: before concluding silence on a topic,
   retry with the company's own vocabulary (e.g. "capital expenditure",
   "capacity additions" for capex).
