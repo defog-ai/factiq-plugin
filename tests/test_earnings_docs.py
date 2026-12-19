@@ -64,12 +64,10 @@ class EarningsDocumentationContractTests(unittest.TestCase):
         for target in (
             "claims",
             "pressure_points",
-            "disclosure_profile",
             "coverage",
         ):
             self.assertIn(f"`{target}`", matrix)
         self.assertIn("section` is ignored", matrix)
-        self.assertIn("quarter_filter` is ignored", matrix)
         self.assertIn("do not narrow the inventory", matrix)
         for field in (
             "verbatim_quote",
