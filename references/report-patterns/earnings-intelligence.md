@@ -89,7 +89,6 @@ evidence management did not discuss a topic.
 |---|---|---|
 | `claims` | Ranked lexical search; `query=""` browses rows | `ticker` or `company_name`, exact `quarter_filter`, `claim_family` (primary or secondary family), `section`, `detail`, `limit`, and `offset`. Every row includes `transcript_id`, `source_block_index`, `qa_turn_id`, and `source_link`; `detail=true` adds `structured_fields`, secondary families, period/horizon, conviction, denominator, and the `falsifiable` flag. |
 | `pressure_points` | Ranked lexical search; `query=""` browses Q&A pressure rows | `ticker` or `company_name`, exact `quarter_filter`, `claim_family` (the linked family), `detail`, `limit`, and `offset`. Every row includes the same transcript locator and source-link fields. `section` is ignored because every row is Q&A. `detail=true` adds `tone_note`. |
-| `disclosure_profile` | No text search: direct company lookup | Uses the first `ticker` value, the first ticker resolved from `company_name`, or `query` as the ticker. It is accumulated at company level. `quarter_filter` is ignored; `claim_family`, `section`, `detail`, and `limit` are also ignored. |
 | `coverage` | No theme search: corpus inventory | `ticker` or `company_name`, and `limit`, apply. `query`, `quarter_filter`, `claim_family`, `section`, and `detail` do not narrow the inventory. |
 | `transcript` | No text search: the stored text of one call, in pages | One company (`ticker` or `company_name`) and the exact `quarter_filter` are required. `section` is `qa` (default: up to 10 exchanges per page, each whole with `qa_turn_id`, `asker`, `asker_role`, `firm`, `question`, and `answers` with `speaker`, `role`, and `text`; a page ends before the exchange that takes it over 40,000 characters), `prepared_remarks`, or `all` (turns in the order spoken, each with `speaker`, `role`, `firm`, and its whole `text`; about 12,000 characters and at most 50 turns per page). `offset` selects the page. `query`, `claim_family`, `detail`, and `limit` are ignored. |
 
@@ -99,8 +98,7 @@ past date. A stored call with no call date is then left out, and the note
 gives the count. `transcript` does not return a call held after the date or a
 call with no call date; its error lists the calls held by the date.
 `date_from` (`YYYY-MM-DD`) keeps the calls held on or after its date in the
-same way; pass both for a date range. `disclosure_profile` is built from all
-calls of a company and ignores `date_from` and `date_to`.
+same way; pass both for a date range.
 
 With a company, a `claims` or `pressure_points` row needs only one of the
 query words, and the rows that match the whole query come first. The result
@@ -121,7 +119,7 @@ true. While `has_more` is true, call again with the same parameters and
 `offset=next_offset` (`offset` can be at most 1,000). No row is repeated or
 left out between pages. For a trend, a count or a comparison, read every
 page, or tell the user that the answer covers only the rows that you read.
-`disclosure_profile` and `coverage` return at most 50 rows and have no next
+`coverage` returns at most 50 rows and has no next
 page. `coverage` counts are inventory metadata, not a count of the claims
 that a search returns. Never use `run_sql` on `transcripts`; that schema is
 gated. To read the whole text of one call, use `search_target="transcript"`:
@@ -200,16 +198,13 @@ each row. This is lexical, not semantic retrieval:
    `detail=true`, `limit=50`, and read every page the same way. The
    `response_quality` distribution and any `refused_number` rows are the
    "what the Street couldn't get" section.
-4. Use `search_target="disclosure_profile"` as a ticker-level, unquartered
-   lookup of what this company routinely breaks out vs. withholds, so you can
-   flag anything volunteered off-pattern.
-5. Antithesis pass: pair the 3–5 most checkable claims with filed data —
+4. Antithesis pass: pair the 3–5 most checkable claims with filed data —
    filed XBRL actuals, `sec_kpi` operating metrics, and `sec_guidance`
    formal targets, all through `search_company_filings` — and the
    call-window price move
    (`get_market_data` with `data_type="price_history"`,
    `frequency="daily"`, and a deliberate `limit`).
-6. Report: summary (the synthesis, not a recap) → guidance table → quote
+5. Report: summary (the synthesis, not a recap) → guidance table → quote
    panels for the load-bearing verbatim statements → verification charts →
    watch-list from the refusals. State the pinned fiscal period, coverage
    window, and whether either bounded browse hit 50 rows. Put each used row's
@@ -265,9 +260,7 @@ the data contradicts or cannot yet test the claim.
 3. Group hits by `reporting_ticker` and `claim_family`; split
    `company_asserted` from `analyst_hypothesized` (the latter is the
    Street's framing, not the companies').
-4. Disclosure asymmetry is its own finding: for the central tickers, pull
-   `disclosure_profile` — who breaks the theme out vs. who withholds it.
-5. `section` matters: a theme confined to `qa` is one analysts force;
+4. `section` matters: a theme confined to `qa` is one analysts force;
    a theme in `prepared_remarks` is one management leads with.
 
 ### 5. Multi-quarter change ("how did management's view evolve?")
@@ -303,7 +296,7 @@ used at all.
 
 ## Data Source Ladder
 
-1. `search_earnings_transcripts` — spoken claims, Q&A, disclosure habits.
+1. `search_earnings_transcripts` — spoken claims and Q&A.
 2. `search_company_filings` — filed XBRL segment/product/geo detail,
    `sec_guidance` formal targets, `sec_kpi` operating metrics. For joins or
    aggregations across companies, `run_sql` on the `filings` schema (see
