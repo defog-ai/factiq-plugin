@@ -606,3 +606,24 @@ for math.
 - Zero rows means your filter missed — broaden the term or drop a condition
   and rerun. You revise faster and cheaper than the server's `auto_retry`
   LLM reviser.
+
+## Indian investor presentations
+
+Use `run_sql` with schema `filings`. For example, find figures repeated
+across decks from Canara Bank.
+
+```sql
+SELECT metric_code, period_start, period_end, segment_member, consolidation_scope,
+       signed_printed, unit, scale, pdf_count, distinct_value_count
+FROM filings.in_presentation_observations
+WHERE ticker = 'CANBK.NS' AND pdf_count > 1
+ORDER BY period_end DESC, metric_code
+LIMIT 20
+```
+
+Identical amounts for the same metric, period, segment, scope, unit and scale
+count once. Check `distinct_value_count` for alternatives. Read `signed_printed`
+in the printed denomination (INR and scale 7 mean crore). For every disclosure
+and citation, use `filings.in_presentation_figures` with `source_label`, `page`,
+`evidence_text` and `source_urls`. Join `filings.source_filings` using
+`id = ANY(filing_ids)`. A PDF can have multiple filing records.

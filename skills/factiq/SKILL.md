@@ -37,6 +37,8 @@ are relative to the plugin root, two directories above this file.
   search `filing_text` with a query. If the tool offers `compact`, use
   `compact=true` for excerpts and expand the relevant passages. See
   `references/data/filings.md` for filters, signs, guidance and sources.
+  For Indian investor slides, set `report_type="presentation"` with `metrics`,
+  `facts` or `filing_text`. Check scale, unit and PDF page.
 - **Earnings calls** — `search_earnings_transcripts`. For the latest call
   use `coverage`, then set `quarter_filter` to `latest_period`. Use `claims`
   for statements, `pressure_points` for analyst questions, `transcript`
