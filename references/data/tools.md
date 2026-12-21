@@ -4,6 +4,11 @@ All FactIQ tools are MCP tools provided by the `factiq` MCP server.
 
 ### Data
 
+For Indian investor presentations, `search_company_filings` accepts
+`report_type="presentation"` for metrics, facts and filing text.
+See [filings](filings.md) for an example and [SQL](sql-guide.md)
+for distinct observations across decks.
+
 | Tool | Purpose |
 |---|---|
 | `get_data_catalog` (`schemas?`, `full?`) | Per-schema index + the shared table DDL. Use only for the list of sources or table definitions. `full=true` returns the heavy per-dataset dump (rarely needed — use `describe_dataset`). Schemas listed under `schemas_without_data` have no rows — skip them. Schemas listed under `schemas_with_dimension_values` also have the table `dimension_values` (see `references/data/sql-guide.md`). |

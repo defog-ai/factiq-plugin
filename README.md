@@ -235,6 +235,10 @@ three financial statements:
   reports, and its 40-F annual report, with their exhibits. For a company listed in
   Germany, the UK, France, Switzerland, or India the text is the pages of its
   PDF reports, and each passage gives its page.
+- **Indian investor presentations** give reported financial and operating
+  figures with the source PDF and page. See the [filings guide](references/data/filings.md)
+  for a Canara Bank example and the [SQL guide](references/data/sql-guide.md)
+  for observations repeated across presentations.
 - **Officers and directors**: who is chief executive, chief financial
   officer, or director of a US company now, and the appointments and
   departures the company reported in Form 8-K, each with its date and quote.
