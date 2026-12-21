@@ -4,6 +4,10 @@ All FactIQ tools are MCP tools provided by the `factiq` MCP server.
 
 ### Data
 
+For UK and French reports, `search_company_filings` with
+`search_target="findings"` searches reviewed disclosures with citations.
+Use `coverage` for availability and `filing_text` for exact wording.
+
 For Indian investor presentations, `search_company_filings` accepts
 `report_type="presentation"` for metrics, facts and filing text.
 See [filings](filings.md) for an example and [SQL](sql-guide.md)
