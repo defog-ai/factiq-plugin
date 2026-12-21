@@ -627,3 +627,29 @@ in the printed denomination (INR and scale 7 mean crore). For every disclosure
 and citation, use `filings.in_presentation_figures` with `source_label`, `page`,
 `evidence_text` and `source_urls`. Join `filings.source_filings` using
 `id = ANY(filing_ids)`. A PDF can have multiple filing records.
+
+## Reviewed disclosures in `filings`
+
+- **`report_findings`** holds model-reviewed disclosures from selected UK
+  and French reports. Join `report_finding_runs` on `filing_id` for ticker,
+  source_schema, report_type, fiscal_year, period_end and published_at. Search
+  `kind`, `topic`, `statement`, `scope`, `period` and `amount` (text with units).
+  Join `report_finding_passages` on `(filing_id, position)` for the primary
+  passage, `page_no`, `text` and `source_url`. For additional citations join
+  `report_finding_evidence` on `(filing_id, finding_id)`, then join its
+  `(filing_id, position)` to the passages. Count findings before joining
+  additional citations. Page zero denotes unpaginated text.
+
+For example, with `schema="filings"` this returns primary citations for
+Hermès sales disclosures.
+
+```sql
+SELECT r.period_end, f.kind, f.statement, p.page_no, p.source_url
+FROM report_finding_runs r
+JOIN report_findings f USING (filing_id)
+JOIN report_finding_passages p USING (filing_id, position)
+WHERE r.source_schema = 'fr_filings' AND r.ticker = 'RMS'
+  AND f.search_tsv @@ plainto_tsquery('simple', 'sales')
+ORDER BY r.period_end DESC, r.filing_id, f.finding_id
+LIMIT 5
+```

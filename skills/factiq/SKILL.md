@@ -37,6 +37,8 @@ are relative to the plugin root, two directories above this file.
   search `filing_text` with a query. If the tool offers `compact`, use
   `compact=true` for excerpts and expand the relevant passages. See
   `references/data/filings.md` for filters, signs, guidance and sources.
+  For selected UK and French reports, `search_target="findings"` returns
+  model-reviewed summaries and cited passages. Check `coverage` for counts.
   For Indian investor slides, set `report_type="presentation"` with `metrics`,
   `facts` or `filing_text`. Check scale, unit and PDF page.
 - **Earnings calls** — `search_earnings_transcripts`. For the latest call
