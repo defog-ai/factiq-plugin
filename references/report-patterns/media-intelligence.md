@@ -15,8 +15,9 @@ industries, not only the speaker's own employer. It covers coverage checks,
 theme sweeps, timelines, cross-company comparisons, media-vs-earnings
 comparisons, central-bank position checks, and government position checks.
 
-The corpus is a structured evidence source, not a transcript-reading agent.
-Normal calls perform deterministic lexical retrieval over precomputed
+The corpus is a structured evidence source. Start with a search, and read the
+full text of one appearance with `search_target="transcript"` when the wording
+or the context of a statement matters. Search calls perform deterministic lexical retrieval over precomputed
 public-safe claims and passage cards. No serving-time model interprets the
 question, invents synonyms, or reads a video on demand.
 
@@ -163,6 +164,7 @@ Use the canonical `search_target` values:
 | `appearances` | Browse the video-level catalog | Video metadata rows | Recent catalog rows |
 | `coverage` | Test company-level structured-corpus coverage | Company inventory rows | Company inventory |
 | `counts` | Count the claims that `claims` finds, for trends, counts, and rankings | `total_claims`, claims per month, `by_speaker`, `by_publisher` | Counts every claim that matches the filters |
+| `transcript` | Read the stored full text of one appearance or document | The text in pages, one row per speaker turn | Not used; needs `appearance_id` |
 
 `pressure_points` is not a complete map of interviewer questions or every
 Q&A exchange. It contains the structured refusal/declined-to-confirm subset.
@@ -183,6 +185,12 @@ The public shapes differ:
   rows).
 - `coverage` returns company-level appearance count, publication-date span,
   covered channels, structured-claim count, and low-confidence-attribution count.
+- `transcript` returns the title, channel, dates and `source_url` of one
+  appearance, and rows with `turn`, `speaker`, `role`, `start_s`, `text` and
+  `source_url`. `total_characters` gives the length of the whole text. A long
+  turn comes as several rows with the same `turn` number. `start_s` is null
+  for an official document. A null `source_url` on a row means that the
+  `source_url` of the result applies.
 
 ## Parameters and Applicability
 
@@ -202,7 +210,8 @@ The public shapes differ:
 | `detail` | Adds normalized claim and attribution fields to finding targets; does not expose source text |
 | `show` | Case-insensitive substring of a podcast show name (`"Odd Lots"`). Returns only podcast episodes. The exact stored show names for a company are listed by `coverage`, so read it first when the name is unknown |
 | `channel` | Case-insensitive substring of a YouTube channel name (`"Bloomberg Television"`). Returns only YouTube videos. When more than one of `show`, `channel`, and `institution` is given, rows that match any of them are returned: `show="Bloomberg", channel="Bloomberg"` returns Bloomberg podcast episodes and Bloomberg YouTube videos in one call. The exact stored channel names for a company are listed by `coverage` |
-| `limit` | One page of 1-50 rows; default 15 |
+| `appearance_id` | For `transcript` only: the `video_id` of an `appearances` row, or the `result_id` of a claim or passage row |
+| `limit` | One page of 1-50 rows; default 15. Does not apply to `transcript` |
 | `offset` | Ranked rows to skip before the page; default 0. `limit=15, offset=15` returns rows 16-30 of the same ranking. Every result carries `has_more` and, when more rows follow, `next_offset`; pass that as `offset` for the next page, with the other parameters unchanged. `row_count` is the number of matching rows; when `row_count_is_minimum` is true more rows can match, and `truncated` stays true on the last page |
 
 Detail does not change catalog rows.
@@ -210,8 +219,8 @@ A `claim_family` filter suppresses passage-card retrieval from blended
 `search`, is incompatible with `search_target="passages"`, and requires
 matching structured claims for `appearances` or `coverage`. With
 `detail=true`, passage rows still have null claim-only fields. Detail never
-returns raw transcript text, caption/evidence spans, extraction prompts, or
-other internal provenance.
+returns the full text (use `transcript`), caption/evidence spans, extraction
+prompts, or other internal provenance.
 
 Every call returns at most 50 rows in one page. A relevance search ranks its
 best 400 rows, and `pages_stop_at` says where its pages stop; to read further
@@ -221,8 +230,12 @@ When the result says `has_more`, read the next page with the same parameters
 and `offset=next_offset`, or narrow with
 `company`, `person`, `show`, `channel`, target, `appearance_type`,
 `institution`, `country`, `claim_family`, or a smaller publication-date
-window and synthesize bounded calls. Do not promise a complete transcript
-dump.
+window and synthesize bounded calls.
+
+A `transcript` page holds up to 50 rows and about 12,000 characters. A long
+interview or a long set of minutes has many pages. Read every page before you
+summarize the whole text or say that a subject is not in it, or tell the user
+which part you read.
 
 For a breakdown that `counts` does not give, `run_sql` can count the rows
 of `transcripts.appearance_claims`, the one `transcripts` table it reads.
@@ -263,8 +276,11 @@ the speaker's exact words. Every reported finding should include:
 Use phrasing such as “In a video published on 2026-05-12, X said that ...” or
 “In the minutes of the FOMC meeting of 2026-07-29, published 2026-08-19, the
 Committee ...” and cite the link. If exact wording, tone, hedging, or rhetorical emphasis is
-load-bearing, follow the timestamped link and independently verify the source
-before quoting or making a tone claim. `detail=true` does not relax this rule.
+load-bearing, quote only the row's `verbatim_quote` or the text of a
+`transcript` page, and follow the timestamped link to independently verify the
+source before making a tone claim. The text of a podcast or video comes from
+speech recognition or captions, so names and numbers in it can be misheard.
+`detail=true` does not relax this rule.
 
 Absence must be scoped: “No matching structured row appeared in these bounded
 lexical searches over the covered companies and publication dates.” It does
@@ -342,8 +358,8 @@ discussed.
    concise vocabulary, exact comparable `quarter_filter`, and appropriate
    `claims` / `pressure_points` targets.
 4. Keep evidence classes separate. Earnings `verbatim_quote` may support a
-   quotation; media `canonical_paraphrase` supports only a paraphrase unless
-   the linked source has been independently checked.
+   quotation, and so may a media `verbatim_quote` or the text of a media
+   `transcript` page; media `canonical_paraphrase` supports only a paraphrase.
 5. Describe media as statements made “outside an earnings call.” Do not imply
    the appearance was necessarily unprepared.
 6. Do not infer a tone shift from paraphrase wording alone. Separate a real

@@ -47,6 +47,7 @@ class MediaDocumentationContractTests(unittest.TestCase):
             "date_to",
             "detail",
             "limit",
+            "appearance_id",
         ):
             self.assertIn(f"`{parameter}", SKILL_MEDIA)
 
@@ -59,6 +60,8 @@ class MediaDocumentationContractTests(unittest.TestCase):
             "coverage",
         ):
             self.assertIn(f"`{target}`", SKILL_MEDIA)
+        self.assertIn("`transcript`", SKILL_MEDIA)
+        self.assertIn('search_target="transcript"', PLAYBOOK)
         for retired_alias in ("`all`", "`videos`", "`companies`"):
             self.assertNotIn(retired_alias, SKILL_MEDIA)
 
