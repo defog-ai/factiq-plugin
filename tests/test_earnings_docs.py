@@ -89,7 +89,7 @@ class EarningsDocumentationContractTests(unittest.TestCase):
     def test_bespoke_tool_cap_never_routes_to_transcript_sql(self):
         cap_guidance = MEDIA
         normalized = " ".join(cap_guidance.split())
-        self.assertIn("Do not ask for a full transcript.", normalized)
+        self.assertIn("do not use SQL to read text.", normalized)
         self.assertIn(
             "The one `transcripts` table that `run_sql` reads is "
             "`transcripts.appearance_claims`",

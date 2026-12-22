@@ -74,6 +74,8 @@ Questions to try:
 - "What have podcast guests said about data center power demand this year?"
 - "Compare what Nvidia's management said in interviews with what it said on
   its earnings calls about demand from China."
+- "Find the latest long interview with Jensen Huang and read me the full text
+  of the part on export controls."
 
 Tool: `search_media_appearances`. Reference:
 [`media-intelligence.md`](references/report-patterns/media-intelligence.md).
@@ -89,7 +91,8 @@ area, the Bank of England, the Bank of Japan, the Reserve Bank of India, the
 People's Bank of China, the Bank of Korea, the Hong Kong Monetary Authority,
 and Taiwan's central bank. A document in another language gives English
 paraphrases. Each result carries the institution, the speaker, the meeting or
-speech date, and a link to the document.
+speech date, and a link to the document. The agent can also read the full
+stored text of one document.
 
 Questions to try:
 
