@@ -64,10 +64,12 @@ Three output modes:
    table definitions. Skip schemas under `schemas_without_data`.
 2. **Find datasets, then drill in.** Call `search_datasets` to rank datasets
    across all schemas by keyword — the primary discovery step. The ranking
-   reads dataset titles and topics. When no ranked dataset has every search
-   word, read `series_title_matches`: a dataset with a general title (for
-   example a producer price index) can hold the series you need, such as
-   deep sea freight or eggs. Survey every
+   reads dataset titles and topics. Also read `series_title_matches`: a
+   dataset with a general title (for example a producer price index) can
+   hold the series you need, such as deep sea freight or eggs. For a traded
+   product, `trade_products` gives the HS codes and the customs datasets to
+   read. `other_tools` names the tool to use when the data is not in a
+   dataset, such as market prices or satellite rainfall. Survey every
    schema that could be relevant before committing: for India check both
    `mospi` and `rbi`; for the US check `bls`, `bea`, `census`; energy means
    `eia`. Once a dataset looks right, `describe_dataset` for its dimensions and
