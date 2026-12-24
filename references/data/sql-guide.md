@@ -505,7 +505,7 @@ ORDER BY cc;
 ## Company screener
 
 `screener.companies` is a view with one row per US-listed company that files
-financial statements with the SEC, about 2,400 rows. The `screener` schema has
+financial statements with the SEC, about 3,400 rows. The `screener` schema has
 no `series` or `data_points` tables; filter the view on its columns with
 `run_sql(schema="screener", ...)`. For questions about single quarters (a loss
 that became a profit, growth against the same quarter one year before) use
@@ -513,10 +513,11 @@ that became a profit, growth against the same quarter one year before) use
 
 - **Identity and labels**: `ticker`, `company_name`, `sector`, `industry`
   (Nasdaq's labels, not GICS), `sic_code`, `sic_description`,
-  `naics_sector_code`, `country`, `issuer_id`, `cik`.
+  `naics_sector_code`, `country`, `issuer_id`, `cik`, `share_class_tickers`.
 - **Price** (US dollars, from Nasdaq's public stock list): `price`,
   `price_change_pct`, `volume`, `market_cap` (the whole company, all share
-  classes), `enterprise_value` (`market_cap + total_debt - cash`).
+  classes), `enterprise_value` (`market_cap + (total_debt - cash) *
+  fx_rate_to_usd`).
 - **Ratios, computed when you query**: `price_to_sales`, `price_to_earnings`,
   `price_to_book`, `ev_to_sales`, `ev_to_operating_income`.
 - **Latest twelve months, from the company's filings** (in
@@ -529,8 +530,8 @@ that became a profit, growth against the same quarter one year before) use
 - **How fresh the row is**: `price_as_of` (the time the prices are from,
   normally 16:00 New York on the date of the last close), `price_changed_at`
   (when the row was stored, not when the stock traded),
-  `fundamentals_period_end` (the date the twelve months end), `ttm_basis` (`four_quarters`, or `latest_annual` when four
-  back-to-back quarters were not filed), `fundamentals_updated_at`.
+  `fundamentals_period_end` (the date the twelve months end), `ttm_basis`
+  (below), `fundamentals_updated_at`.
 
 ```sql
 -- Technology companies above $50B with price-to-sales above 10
@@ -564,6 +565,21 @@ Rules that change the answer:
   `enterprise_value`, `price_to_sales`, `price_to_earnings`, `price_to_book`,
   `ev_to_sales`) has one row per company per trading day and starts in
   September 2026.
+- `ttm_basis` says how the twelve months were made. `four_quarters`: the last
+  four quarters. `four_quarters_prospectus_q4`: the same, and one fourth quarter
+  is the year from a prospectus or an earnings release minus the first three
+  quarters. `latest_annual`: the latest fiscal year, because four back-to-back
+  quarters were not filed. `external_annual`: the latest fiscal year of a
+  company, such as a new listing, whose tagged filings give no total for it.
+  That year's revenue, and its net income when it is not filed, come from the
+  company's prospectus or annual report, or from another data source. Totals
+  that are not filed are empty. With a fiscal year, `price_to_sales` can be too
+  high for a company that has grown much since then.
+- `revenue_ttm` is the net sales of a company that prints no total revenue
+  (Novartis, Sanofi). Its other revenue is not in it.
+- A company with two listed share classes (Alphabet `GOOG` and `GOOGL`) has one
+  row, under one of them. Find it by any class with
+  `WHERE 'GOOGL' = ANY(share_class_tickers)`.
 - For the filed values behind a row, call `search_company_filings` with the
   ticker, or join `filings` tables on `issuer_id`.
 
