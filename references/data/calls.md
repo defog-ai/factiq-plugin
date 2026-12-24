@@ -24,14 +24,16 @@ page with `offset=next_offset` for the whole list.
 
 - `min_revenue_usd` keeps the companies with at least that revenue in the
   latest twelve months, in US dollars: 10000000000 is $10 billion.
-  `min_market_cap_usd` does the same for the market value. Both hold companies
-  that file with the SEC, so a company listed only outside the US is left out.
+  `min_market_cap_usd` does the same for the market value. Both leave out
+  companies whose size FactIQ does not have, such as those listed only outside
+  the US. The note of the result names the largest of these: search them by
+  `ticker` without the size option.
 - Each row holds every query word. Put OR between options: `tariff OR duty`.
 - For amounts, search `tariff million OR tariff billion` first, then `tariff`
   alone for the companies that used other words.
 - Many companies give an amount in their report and not on the call. Search
-  the report text of all companies with one `run_sql` query on
-  `filings.filing_passages`. See `get_style_guides(guides="calls")` for the query.
+  the report text of all companies with `run_sql` on `filings.filing_passages`,
+  50 companies at a time. See `get_style_guides(guides="calls")` for the query.
 
 | Tool | Purpose |
 |---|---|
