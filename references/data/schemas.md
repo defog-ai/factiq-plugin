@@ -264,6 +264,11 @@ This is a sample. For a count or an exhaustive search, omit it and page
 through the results. Check `rows_by_call` for calls with zero rows on this
 page and use `quarter_filter` to search a specific period.
 
+To list the companies that said something, pass no company and set
+`rows_per_company=1` when this option is available. `min_revenue_usd` and
+`min_market_cap_usd` keep the companies of at least that size, in US dollars.
+See `references/data/calls.md`.
+
 If supported, use `compact=true` for quotes. Look up each `transcript_id`
 in `sources` for the call and source label. Each row has its own
 `source_url` and locator. For the full claim fields use `compact=false`.

@@ -46,7 +46,9 @@ are relative to the plugin root, two directories above this file.
   for statements, `pressure_points` for analyst questions, `transcript`
   for the call text. When available, use `compact=true` for quotes and
   `rows_per_call` for a sample across calls. Check which calls have no
-  rows on the page. For details see `references/data/calls.md`.
+  rows on the page. To list the companies that said something, use
+  `rows_per_company=1` with no company, and `min_revenue_usd` for large
+  companies only. For details see `references/data/calls.md`.
 - **Interviews, podcasts, government and central bank documents** —
   `search_media_appearances`. See `references/data/media.md`.
   Use `search_news` for recent news.

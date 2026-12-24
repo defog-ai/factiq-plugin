@@ -248,6 +248,12 @@ the data contradicts or cannot yet test the claim.
 
 ### 4. Cross-company theme sweep ("who's saying what about <theme>?")
 
+When the user names no companies, start with the list of companies that said
+something: `rows_per_company=1` with no company, the dates of one reporting
+season and, for large companies only, `min_revenue_usd` (see
+`references/data/calls.md`). Read every page. Then use the steps below for the
+companies that you report on in detail.
+
 1. Check coverage for all named tickers. Use each company’s returned
    `latest_period`, or verify another named exact period, and retain
    `calendar_date`; the same fiscal label can map to different calendar
@@ -369,6 +375,11 @@ number of top matches needed from each call when this option is available.
 This is a sample. For a count or an exhaustive search, omit it and page
 through the results. Check `rows_by_call` for calls with zero rows on this
 page and use `quarter_filter` to search a specific period.
+
+To list the companies that said something, pass no company and set
+`rows_per_company=1` when this option is available. `min_revenue_usd` and
+`min_market_cap_usd` keep the companies of at least that size, in US dollars.
+See `references/data/calls.md`.
 
 If supported, use `compact=true` for quotes. Look up each `transcript_id`
 in `sources` for the call and source label. Each row has its own
