@@ -182,6 +182,11 @@ one year later. Bank of America's net income for the fourth quarter of 2024 is
 figure of the later release. This is not done for a segment, or for a figure
 that does not add up over the year, such as earnings per share.
 
+The company's earnings release of that time can print another figure than the
+computed one, when the company moved amounts between lines in its last quarter.
+When FactIQ has read that release, the note of the value gives its date and
+link: open it before you say what the company first reported for the quarter.
+
 ## Passage search
 
 When the tool offers `compact`, set it to true for `filing_text` to read
