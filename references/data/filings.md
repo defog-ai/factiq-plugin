@@ -99,6 +99,12 @@ file.
   company can report share-based compensation once in the cash flow
   statement and once, with a slightly different value, in the compensation
   note. A figure shown in two sections has no `report_section`.
+- A report whose publish date is not known has no `published_at`. `public_by`,
+  when given, is a day by which the report was public: it was published on that
+  day or earlier. With `as_of`, such a report is included when `public_by` is on
+  or before the date, and `as_of.undated_reports_included` counts them.
+  `as_of.undated_reports_left_out` counts the reports that were left out because
+  FactIQ cannot tell whether they were public by the date.
 - A guidance series has `guidance_target`: `fiscal_year`, `fiscal_period`,
   `bound`, `direction`, `basis`, `first_issued`, `latest_issued` and
   `issue_date_count`. A guidance figure has `guidance_issue` (`["first"]`,
