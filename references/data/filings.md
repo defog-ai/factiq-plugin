@@ -106,11 +106,17 @@ file.
   `as_of.undated_reports_left_out` counts the reports that were left out because
   FactIQ cannot tell whether they were public by the date.
 - `complete_name`, on a figure and on a `metrics` row, is given when another
-  figure of the company has the same name: `Uncertain tax positions [Net income]`.
-  The words in brackets say where the figure is printed or what it adjusts: the
-  figure is not that total. The field holds only the words in brackets when the
-  rows shown print the figure under different labels. Only US SEC filers have
-  it, and some shared names have none.
+  figure of the company has the same name. The words in brackets tell them apart.
+  On a tagged figure they are the words of its XBRL tag: Microsoft has
+  `Net income [Net Income Loss]`, its net income, and
+  `Net income [Business Acquisitions Pro Forma Net Income Loss]`. On a figure of
+  an earnings release they are words of the release, such as the heading over the
+  figure or the total that it adjusts: AMD has
+  `Accounts payable [Current liabilities]`, the balance, and
+  `Accounts payable [Changes in operating assets and liabilities]`, the change in
+  the period. The field holds only the words in brackets when the rows shown
+  print the figure under different labels. Only US SEC filers have it, and some
+  shared names have none.
 - A guidance series has `guidance_target`: `fiscal_year`, `fiscal_period`,
   `bound`, `direction`, `basis`, `first_issued`, `latest_issued` and
   `issue_date_count`. A guidance figure has `guidance_issue` (`["first"]`,
