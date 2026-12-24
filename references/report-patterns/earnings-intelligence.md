@@ -37,11 +37,6 @@ note asks for `company_name` next time. `company_filter` is the old name of
 `ticker`; the tool still accepts it, but new calls should use `ticker`.
 `company` is accepted as another name for `ticker` or `company_name`.
 
-`company_name` also finds a company by the name in its filings and by a former
-name. `company_name="Pure Storage"` finds the calls of `P`, which is now named
-Everpure, and the `note` says so. Give a former name in full. A former name is
-not used when another company has that name today.
-
 Companies listed in India are stored under the NSE symbol with the `.NS`
 suffix: `ticker="RELIANCE.NS"`, `ticker="TCS.NS"`, `ticker="M&M.NS"`. Use that
 form. A plain NSE symbol (`ticker="TCS"`) is also read as the `.NS` company;
