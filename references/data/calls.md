@@ -21,7 +21,8 @@ their quarters in different ways. To compare calls on the same months, pass a
 calendar quarter and `quarter_basis="calendar"`. For example, `ticker="SIG,ADBE"`,
 `quarter_filter="2026Q3"` and `quarter_basis="calendar"` find Signet's call on
 the quarter to 31 October 2026 (its `FY2027Q3`) and Adobe's call on the quarter
-to August 2026 (its `FY2026Q3`).
+to August 2026 (its `FY2026Q3`). With named companies, the note lists the calls
+that were read, each with its fiscal quarter and its date.
 
 - A quarter belongs to the calendar quarter that holds most of its days, as in
   `search_company_filings`. For a call on a half-year or a full year, the last
