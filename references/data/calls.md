@@ -14,20 +14,43 @@ If supported, use `compact=true` for quotes. Look up each `transcript_id`
 in `sources` for the call and source label. Each row has its own
 `source_url` and locator. For the full claim fields use `compact=false`.
 
+## Search the calls of all companies
+
+With no company, `claims` and `pressure_points` read every call held in the
+dates that you give, or every stored call. The note of the result says what
+was left out:
+
+- **Rows with only some of the words.** When any row holds every query word,
+  only such rows are returned. Put OR between the words to get the others too:
+  `tariff OR cost`.
+- **Earlier calls.** When the words are very common (`demand`), or the query is
+  empty, the search reads only the most recent of these calls. The note gives
+  their number and dates, and the `date_to` value for earlier calls.
+
 ## List the companies that said something
 
 For "which companies said X", pass no company and set `rows_per_company=1`
 when this option is available, with `compact=true` and the dates of one
 reporting season (`date_from`, `date_to`). The result has one row per company,
-its best match. `companies_with_rows` is the number of companies. Read every
-page with `offset=next_offset` for the whole list.
+its best match. `companies_with_rows` is the number of companies, and
+`company_matching_rows` is the number of all matches of one company. Read every
+page with `offset=next_offset` for the whole list. When the note says that only
+the most recent calls were read, the list is not complete: search again with
+the `date_to` value of the note.
 
-- `min_revenue_usd` keeps the companies with at least that revenue in the
-  latest twelve months, in US dollars: 10000000000 is $10 billion.
-  `min_market_cap_usd` does the same for the market value. Both leave out
-  companies whose size FactIQ does not have, such as those listed only outside
-  the US. The note of the result names the largest of these: search them by
-  `ticker` without the size option.
+- `min_revenue_usd` keeps the companies with at least that yearly revenue, in
+  US dollars: 10000000000 is $10 billion. It also covers companies listed
+  outside the US, such as Samsung (`005930.KS`), Siemens (`SIE.DE`) and Nestlé
+  (`NESN.SW`). `min_market_cap_usd` does the same for the market value, and
+  covers only companies with a US listing.
+- A size option leaves out the companies whose size FactIQ does not have. The
+  note gives their number and names the largest that file with the SEC: search
+  them by `ticker` without the size option. When you name the companies
+  yourself, the note names each one that was left out and says why.
+- `rows_per_company` works with `claims` and `pressure_points`. The size options
+  work with `transcript_search` too.
+- A company with calls under two tickers (`INFY` and `INFY.NS`) counts as two
+  companies, and as one when you set a size option.
 - Each row holds every query word. Put OR between options: `tariff OR duty`.
 - For amounts, search `tariff million OR tariff billion` first, then `tariff`
   alone for the companies that used other words.

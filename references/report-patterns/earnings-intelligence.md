@@ -140,10 +140,12 @@ word. A returned row can therefore match only part of a multi-term query.
 
 With no company, the search returns the rows that hold all query words. When
 no row holds them all, it returns the rows that hold the most of them, and the
-result's `note` says how many of the words each row holds. With no company and
-very common words (`demand`), the search ranks only the rows of the most recent
-calls. The `note` then gives the dates of those calls and the `date_to` value
-that searches earlier calls. A search with `ticker` or `company_name`, or with
+result's `note` says how many of the words each row holds. The `note` also says
+when rows with fewer of the words were left out, and gives the query with OR
+between the words that returns them too. With no company and
+very common words (`demand`) or no words at all, the search ranks only the rows
+of the most recent calls. The `note` then gives the dates of those calls and the
+`date_to` value that searches earlier calls. A search with `ticker` or `company_name`, or with
 more specific words, ranks the rows of all calls.
 
 Put a company in `ticker` or `company_name`, not in the query words. Most
