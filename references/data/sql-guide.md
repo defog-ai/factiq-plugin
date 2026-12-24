@@ -507,7 +507,9 @@ ORDER BY cc;
 `screener.companies` is a view with one row per US-listed company that files
 financial statements with the SEC, about 2,400 rows. The `screener` schema has
 no `series` or `data_points` tables; filter the view on its columns with
-`run_sql(schema="screener", ...)`.
+`run_sql(schema="screener", ...)`. For questions about single quarters (a loss
+that became a profit, growth against the same quarter one year before) use
+`screener.company_quarters`, below.
 
 - **Identity and labels**: `ticker`, `company_name`, `sector`, `industry`
   (Nasdaq's labels, not GICS), `sic_code`, `sic_description`,
@@ -547,10 +549,11 @@ Rules that change the answer:
   companies have no Nasdaq sector (Berkshire Hathaway); `sic_description` is
   filled for nearly every row.
 - A ratio is NULL when its bottom number is zero or negative, so a loss-making
-  company has no `price_to_earnings`. It is also NULL when
-  `reporting_currency` is not USD (about 180 filers report in EUR, CAD, CNY and
-  others; no currency is converted). `price_to_sales < 2` therefore leaves
-  those companies out. Say so when it matters.
+  company has no `price_to_earnings`. For a company that reports in another
+  currency (EUR, CAD, CNY and others) the ratios use the filed figures
+  converted to US dollars at `fx_rate_to_usd`. A currency with no Federal
+  Reserve rate (ARS, TRY, IDR and a few others) has NULL ratios, so
+  `price_to_sales < 2` leaves those companies out. Say so when it matters.
 - Prices are the last US market close, not prices during the session. The
   close of a day appears some time after the market closes that day. State
   `price_as_of` in the answer. Call `get_market_data` when the user needs the
@@ -563,6 +566,85 @@ Rules that change the answer:
   September 2026.
 - For the filed values behind a row, call `search_company_filings` with the
   ticker, or join `filings` tables on `issuer_id`.
+
+### Single quarters: `screener.company_quarters`
+
+One row per company and fiscal quarter, five years back, for about 3,000
+companies that file quarterly reports with the SEC. One query answers a
+question about all companies, so do not read the companies one by one.
+
+- **Period**: `calendar_quarter` (`'2026 Q3'`, the calendar quarter that holds
+  most of the fiscal quarter), `period_start`, `period_end`, `quarters_back`
+  (0 is the company's newest quarter, 4 is the quarter one year before it).
+- **Quarter figures**, in `reporting_currency`: `revenue`, `cost_of_revenue`,
+  `gross_profit`, `operating_income`, `net_income`,
+  `research_and_development`, `operating_cash_flow`, `capex`,
+  `free_cash_flow`, and the fractions `gross_margin`, `operating_margin`,
+  `net_margin`.
+- **At the end of the quarter**: `inventory`, `accounts_receivable`, `cash`,
+  `stockholders_equity`.
+- **One year before**: each of these 16 columns also with the suffix
+  `_year_ago` (`operating_income_year_ago`), and `revenue_growth_yoy`
+  (0.25 = 25%).
+- **Size and labels**: `revenue_ttm_usd` (revenue of the latest twelve months
+  in US dollars), `market_cap`, `ticker`, `company_name`, `sector`,
+  `industry`, `sic_description`, `issuer_id`, `cik`, `share_class_tickers`.
+- **Source**: `form_type`, `filed_on` and `source_url` of the filing that
+  gives the revenue (net income when there is no revenue), and `is_computed`.
+  The other figures of a past quarter can come from another filing.
+
+```sql
+-- From an operating loss to an operating profit, with revenue up 20% or more
+SELECT ticker, company_name, revenue * fx_rate_to_usd AS revenue_usd,
+       revenue_growth_yoy, operating_income_year_ago, operating_income, source_url
+FROM screener.company_quarters
+WHERE calendar_quarter = '2026 Q3' AND revenue * fx_rate_to_usd >= 5e8
+  AND revenue_growth_yoy >= 0.2
+  AND operating_income > 0 AND operating_income_year_ago < 0
+ORDER BY revenue_usd DESC
+LIMIT 50;
+
+-- Gross margin at least 2 points above the year before, three quarters in a row
+SELECT ticker, min(margin - margin_year_ago) AS smallest_rise
+FROM (
+    SELECT ticker,
+           COALESCE(gross_profit, revenue - cost_of_revenue)
+               / NULLIF(revenue, 0) AS margin,
+           COALESCE(gross_profit_year_ago, revenue_year_ago - cost_of_revenue_year_ago)
+               / NULLIF(revenue_year_ago, 0) AS margin_year_ago
+    FROM screener.company_quarters
+    WHERE calendar_quarter IN ('2026 Q1', '2026 Q2', '2026 Q3')
+      AND revenue_ttm_usd >= 4e9
+) q
+GROUP BY ticker
+HAVING count(margin - margin_year_ago) = 3 AND min(margin - margin_year_ago) >= 0.02
+ORDER BY smallest_rise DESC
+LIMIT 50;
+```
+
+Rules that change the answer:
+
+- For one period use `calendar_quarter`. Companies file at different times, so
+  `quarters_back = 0` is not the same period for all of them. A few companies
+  with quarters of 12 and 16 weeks (Costco, Kroger, AutoZone) have two
+  quarters with one `calendar_quarter`.
+- Money is in `reporting_currency`. For a limit in US dollars multiply by
+  `fx_rate_to_usd`, or use `revenue_ttm_usd`.
+- NULL means that this view has no figure. The company files no such line, or
+  files it under a name that the view does not read; `search_company_filings`
+  can have it. A filter on the column leaves the company out. Many banks file
+  no revenue line. About 6 in 10 companies have no gross profit here.
+  `revenue - cost_of_revenue` gives it for about a quarter of those, but not
+  for insurers, whose cost line leaves out the claims.
+- `is_computed` is true when no filing prints the quarter's revenue or profit.
+  Most companies print no fourth quarter, so it is the fiscal year minus the
+  first three quarters, and `source_url` is the annual report. Cash flow is
+  computed in most quarters, also where `is_computed` is false, because a
+  quarterly report prints it for the year to date.
+- A `_year_ago` column is NULL when the quarter one year before is not held,
+  or is in another currency.
+- Companies that file only yearly figures with the SEC (most foreign
+  companies) have no rows. Say so when it matters.
 
 ## Pivoting to wide format
 

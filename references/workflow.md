@@ -92,6 +92,8 @@ Three output modes:
    price-to-sales, margins, growth), run one `run_sql` query on the view
    `screener.companies` — read **Company screener** in
    `references/data/sql-guide.md` first, and state `price_as_of` in the answer.
+   For single quarters of all companies (a loss that became a profit, inventory
+   that grew faster than revenue) use the view `screener.company_quarters`.
 
    Eurostat Comext is the exception: country schemas contain millions of
    series, so do not explore their `series` or `dimensions` tables by text or

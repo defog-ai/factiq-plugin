@@ -203,10 +203,18 @@ class CompanyScreenerDocumentationTests(unittest.TestCase):
         rules = normalized(self.SECTION)
         self.assertIn("select sector, count(*) from screener.companies", rules)
         self.assertIn("a ratio is null when its bottom number is zero or negative", rules)
-        self.assertIn("`reporting_currency` is not usd", rules)
+        self.assertIn("converted to us dollars at `fx_rate_to_usd`", rules)
         self.assertIn("the last us market close, not prices during the session", rules)
         self.assertIn("state `price_as_of` in the answer", rules)
         self.assertIn("`get_market_data`", rules)
+
+    def test_guide_describes_the_view_of_single_quarters(self):
+        rules = normalized(self.SECTION)
+        self.assertIn("`screener.company_quarters`", rules)
+        self.assertIn("for one period use `calendar_quarter`", rules)
+        self.assertIn("null means that this view has no figure", rules)
+        for path in ("references/workflow.md", "references/data/schemas.md", "skills/factiq/SKILL.md"):
+            self.assertIn("`screener.company_quarters`", (ROOT / path).read_text(encoding="utf-8"), path)
 
 
 if __name__ == "__main__":

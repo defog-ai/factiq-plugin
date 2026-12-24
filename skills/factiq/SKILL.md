@@ -54,7 +54,8 @@ are relative to the plugin root, two directories above this file.
   Use `search_news` for recent news.
 - **Prices and profiles** — `get_market_data` (`asset`, `data_type?`, `frequency?`, `limit?`, `offset?`).
   Use `data_type="price_history"` for historical prices. For the **company screener**
-  query `screener.companies` with `run_sql`. See `references/data/sql-guide.md`.
+  query `screener.companies` with `run_sql`; for single quarters of all companies
+  query `screener.company_quarters`. See `references/data/sql-guide.md`.
 - **Official statistics** — `search_datasets` across sources, then
   `describe_dataset` or `search_series`. Search short stems and synonyms.
   Skip `schemas_without_data`. Use `get_series` for one series or
