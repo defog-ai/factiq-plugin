@@ -208,7 +208,8 @@ Tool: `run_sql` on the `portwatch` schema. Reference:
 FactIQ reads company reports from the US Securities and Exchange Commission
 (10-K, 10-Q, 8-K, 20-F, 40-F, and 6-K) and from the regulators or exchanges of
 Germany, the UK, France, Switzerland, India, Japan, and South Korea. Every
-figure carries a link to the filing it came from. The data goes beyond the
+figure carries a link to the filing it came from. When the page of a figure in
+a PDF report is known, the link opens that page. The data goes beyond the
 three financial statements:
 
 - **Segment detail**: revenue and profit by business, product, and region.

@@ -51,6 +51,26 @@ not exact context. If `source_url` is null, state that the direct link is
 unavailable and use the returned locator/document ID only as provenance
 metadata.
 
+Many figures have a place in their report. In the text form the line of the
+figure then has a # part, such as `#page=12`. Add it to the address of the same
+report in the "Source documents" list, and the link opens the report at the
+figure. For Nestlé's revenue in the first half of 2026:
+
+- the line: `2026-01-01 to 2026-06-30: 43,109,000,000 CHF … · #page=12`
+- the link: `https://www.nestle.com/sites/default/files/2026-07/half-year-report-2026-en.pdf#page=12`
+
+Do not add a # part to the address of another report, and do not make one up.
+In `format="json"` the `source_url` of the figure has the # part already, and
+`source_precision` is `page` or `element` (the figure itself). A PDF opens at
+the page of the file, which is often not the number printed on the page. When
+a figure has no # part, the link opens the whole report. A quarter that FactIQ
+computed has none.
+
+A UK or French annual report that was filed as a .zip file has the link of a
+page that shows the report, when there is one. `source_package_url` is then
+the address of the file. `source_url_note` says when a link only downloads a
+file.
+
 - For `search_company_filings` (`facts`, `metrics`, `filings`, `commentary`,
   `risk_changes`; `filing_text` returns at most 10 passages), read the
   next rows with `offset=next_offset` while the result says `has_more`.

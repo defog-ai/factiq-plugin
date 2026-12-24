@@ -86,8 +86,10 @@ are relative to the plugin root, two directories above this file.
 - Cite the exact returned source beside each claim. Use the source label
   as Markdown link text and the supplied URL. In compact results check
   `sources` for the label and use the row's own URL. In pretty filings
-  use the matching Source documents entry. If no URL is available, name
-  the source and say so. Never invent a link.
+  use the matching Source documents entry. When the line of a figure has
+  a # part (`#page=12`), add it to that URL to open the report at the
+  figure. If no URL is available, name the source and say so. Never
+  invent a link or a # part.
 - Check units, scale and signs. State any missing data or access limit.
   Report a concrete defect with `send_feedback` and continue the task.
   Never include credentials or private information.
