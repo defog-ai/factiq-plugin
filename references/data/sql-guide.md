@@ -523,8 +523,11 @@ that became a profit, growth against the same quarter one year before) use
 - **Latest twelve months, from the company's filings** (in
   `reporting_currency`): `revenue_ttm`, `gross_profit_ttm`,
   `operating_income_ttm`, `net_income_ttm`, `operating_cash_flow_ttm`,
-  `capex_ttm`, `free_cash_flow_ttm`, and the fractions `gross_margin`,
-  `operating_margin`, `net_margin`, `revenue_growth_yoy` (0.25 = 25%).
+  `capex_ttm`, `free_cash_flow_ttm`, `interest_expense_ttm`, the fractions
+  `gross_margin`, `operating_margin`, `net_margin`, `revenue_growth_yoy`
+  (0.25 = 25%), and `interest_coverage` (`operating_income_ttm /
+  interest_expense_ttm`; below 1 means that operating income does not cover
+  the interest).
 - **Latest balance sheet**: `cash`, `total_debt`, `stockholders_equity`,
   `shares_outstanding`.
 - **How fresh the row is**: `price_as_of` (the time the prices are from,
@@ -555,6 +558,22 @@ Rules that change the answer:
   converted to US dollars at `fx_rate_to_usd`. A currency with no Federal
   Reserve rate (ARS, TRY, IDR and a few others) has NULL ratios, so
   `price_to_sales < 2` leaves those companies out. Say so when it matters.
+- Fewer than half of the companies have an `interest_expense_ttm`. NULL does
+  not mean that a company pays no interest, and 0 does not either: some
+  companies move all interest into the cost of their assets (LGI Homes).
+  `interest_expense_empty_reason` says why the value is empty:
+  - `no_interest_line`: the company files no interest expense under a US GAAP
+    line that the view reads (it can use an IFRS line), or it has no debt.
+  - `financial_company`: a bank, a broker, an insurer or a registered fund,
+    whose interest is a cost of its business. A mortgage REIT can have a value.
+  - `no_twelve_months`: a period of the twelve months is missing.
+  - `interest_and_debt_expense_only`, `part_of_interest`, `negative_value`,
+    `other_currency`: the filed line does not give a clear value.
+
+  Some values are net of interest income, because the company files only its
+  net line (Magnite, Apogee). The interest of a financing business can be
+  missing from the value (Harley-Davidson, CarMax). Say how many companies a
+  screen on interest leaves out.
 - Prices are the last US market close, not prices during the session. The
   close of a day appears some time after the market closes that day. State
   `price_as_of` in the answer. Call `get_market_data` when the user needs the
