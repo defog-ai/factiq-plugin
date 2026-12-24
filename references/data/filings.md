@@ -192,3 +192,22 @@ free places. Each entry of the list has:
 
 `result_count` and `next_offset` count the copies too, so `result_count` can be
 higher than `limit`. Continue with `offset=next_offset`.
+
+## When a search finds nothing
+
+When no name, no row or no passage with all the words is found,
+`stored_documents_note` (in an error, the end of the text) says how to go on:
+
+- how to look for the figure under another name, for example with
+  `search_target="metrics"` and one word of the figure;
+- which kinds of report of the company FactIQ has read, and the date of the
+  newest one when it is known;
+- which kinds of document are not stored, such as presentations that only the
+  company's website has.
+
+When the company itself is not stored, the answer also says whether FactIQ has
+earnings calls of it, and names the stored companies whose name begins with the
+same word.
+
+A figure that FactIQ does not have can still have been published. Say that
+FactIQ does not have it, not that the company did not report it.
