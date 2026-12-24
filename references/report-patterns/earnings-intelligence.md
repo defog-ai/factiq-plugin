@@ -260,6 +260,8 @@ companies that you report on in detail.
    `latest_period`, or verify another named exact period, and retain
    `calendar_date`; the same fiscal label can map to different calendar
    windows, while the same calendar quarter can map to different fiscal labels.
+   To compare calls on the same months, pass the calendar quarter with
+   `quarter_basis="calendar"` (see `references/data/calls.md`).
 2. Run the same concise theme terms, filters, and synonym sweep separately for
    each ticker + exact quarter. Do not depend on one 50-row multi-ticker result:
    a prolific company can crowd out peers. Strict matches rank above loose
