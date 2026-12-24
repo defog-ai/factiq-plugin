@@ -324,6 +324,8 @@ Tools: `search_datasets`, `search_series`, `get_series`, `run_sql`. Reference:
   files with the SEC: price, market value, price-to-sales, price-to-earnings,
   margins, and growth. Example: "software companies with price-to-sales above
   10 and market value above $50 billion". Prices are the last US market close.
+  A second view has one row per company and quarter for five years. Example:
+  "companies that went from an operating loss to an operating profit".
 - **Business news**: recent headlines, short summaries, and links from public
   feeds. Each article carries the listed companies it names and one sentence
   on why the story matters to an investor (`search_news`).
