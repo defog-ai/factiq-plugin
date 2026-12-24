@@ -505,7 +505,7 @@ ORDER BY cc;
 ## Company screener
 
 `screener.companies` is a view with one row per US-listed company that files
-financial statements with the SEC, about 2,400 rows. The `screener` schema has
+financial statements with the SEC, about 3,400 rows. The `screener` schema has
 no `series` or `data_points` tables; filter the view on its columns with
 `run_sql(schema="screener", ...)`. For questions about single quarters (a loss
 that became a profit, growth against the same quarter one year before) use
@@ -513,24 +513,28 @@ that became a profit, growth against the same quarter one year before) use
 
 - **Identity and labels**: `ticker`, `company_name`, `sector`, `industry`
   (Nasdaq's labels, not GICS), `sic_code`, `sic_description`,
-  `naics_sector_code`, `country`, `issuer_id`, `cik`.
+  `naics_sector_code`, `country`, `issuer_id`, `cik`, `share_class_tickers`.
 - **Price** (US dollars, from Nasdaq's public stock list): `price`,
   `price_change_pct`, `volume`, `market_cap` (the whole company, all share
-  classes), `enterprise_value` (`market_cap + total_debt - cash`).
+  classes), `enterprise_value` (`market_cap + (total_debt - cash) *
+  fx_rate_to_usd`).
 - **Ratios, computed when you query**: `price_to_sales`, `price_to_earnings`,
   `price_to_book`, `ev_to_sales`, `ev_to_operating_income`.
 - **Latest twelve months, from the company's filings** (in
   `reporting_currency`): `revenue_ttm`, `gross_profit_ttm`,
   `operating_income_ttm`, `net_income_ttm`, `operating_cash_flow_ttm`,
-  `capex_ttm`, `free_cash_flow_ttm`, and the fractions `gross_margin`,
-  `operating_margin`, `net_margin`, `revenue_growth_yoy` (0.25 = 25%).
+  `capex_ttm`, `free_cash_flow_ttm`, `interest_expense_ttm`, the fractions
+  `gross_margin`, `operating_margin`, `net_margin`, `revenue_growth_yoy`
+  (0.25 = 25%), and `interest_coverage` (`operating_income_ttm /
+  interest_expense_ttm`; below 1 means that operating income does not cover
+  the interest).
 - **Latest balance sheet**: `cash`, `total_debt`, `stockholders_equity`,
   `shares_outstanding`.
 - **How fresh the row is**: `price_as_of` (the time the prices are from,
   normally 16:00 New York on the date of the last close), `price_changed_at`
   (when the row was stored, not when the stock traded),
-  `fundamentals_period_end` (the date the twelve months end), `ttm_basis` (`four_quarters`, or `latest_annual` when four
-  back-to-back quarters were not filed), `fundamentals_updated_at`.
+  `fundamentals_period_end` (the date the twelve months end), `ttm_basis`
+  (below), `fundamentals_updated_at`.
 
 ```sql
 -- Technology companies above $50B with price-to-sales above 10
@@ -554,16 +558,53 @@ Rules that change the answer:
   converted to US dollars at `fx_rate_to_usd`. A currency with no Federal
   Reserve rate (ARS, TRY, IDR and a few others) has NULL ratios, so
   `price_to_sales < 2` leaves those companies out. Say so when it matters.
+- Fewer than half of the companies have an `interest_expense_ttm`. NULL does
+  not mean that a company pays no interest, and 0 does not either: some
+  companies move all interest into the cost of their assets (LGI Homes).
+  `interest_expense_empty_reason` says why the value is empty:
+  - `no_interest_line`: the company files no interest expense under a US GAAP
+    line that the view reads (for example, a company that reports under IFRS),
+    or it has no debt.
+  - `financial_company`: a bank, a broker, an insurer or a registered fund,
+    whose interest is a cost of its business. A mortgage REIT can have a value.
+  - `no_twelve_months`: a period of the twelve months is missing.
+  - `interest_and_debt_expense_only`, `part_of_interest`, `negative_value`,
+    `other_currency`: the filed line does not give a clear value.
+
+  Some values are net of interest income, because the company files only its
+  net line (Magnite, Apogee). The interest of a financing business can be
+  missing from the value (Harley-Davidson, CarMax). Say how many companies a
+  screen on interest leaves out.
 - Prices are the last US market close, not prices during the session. The
   close of a day appears some time after the market closes that day. State
   `price_as_of` in the answer. Call `get_market_data` when the user needs the
   current price of one company.
+- Companies listed on the Texas Stock Exchange, such as Energy Transfer (`ET`),
+  Sunoco (`SUN`) and Dillard's (`DDS`), are in the view too. Nasdaq's list does
+  not hold them, so their price comes from another source, and their
+  `price_as_of` can be a day older than that of the other companies.
 - Always `ORDER BY` and `LIMIT`; count the matches first when the list may be
   long.
 - `screener.daily_history` (`ticker`, `trade_date`, `price`, `market_cap`,
   `enterprise_value`, `price_to_sales`, `price_to_earnings`, `price_to_book`,
   `ev_to_sales`) has one row per company per trading day and starts in
   September 2026.
+- `ttm_basis` says how the twelve months were made. `four_quarters`: the last
+  four quarters. `four_quarters_prospectus_q4`: the same, and one fourth quarter
+  is the year from a prospectus or an earnings release minus the first three
+  quarters. `latest_annual`: the latest fiscal year, because four back-to-back
+  quarters were not filed. `external_annual`: the latest fiscal year of a
+  company, such as a new listing, whose tagged filings give no total for it.
+  That year's revenue, and its net income when it is not filed, come from the
+  company's prospectus or annual report, or from another data source. Totals
+  that are not filed are empty. For `latest_annual` and `external_annual`,
+  `price_to_sales` can be too high for a company that has grown much since that
+  year.
+- `revenue_ttm` is the net sales of a company that prints no total revenue
+  (Novartis, Sanofi). Its other revenue is not in it.
+- A company with two listed share classes (Alphabet `GOOG` and `GOOGL`) has one
+  row, under one of them. Find it by any class with
+  `WHERE 'GOOGL' = ANY(share_class_tickers)`.
 - For the filed values behind a row, call `search_company_filings` with the
   ticker, or join `filings` tables on `issuer_id`.
 

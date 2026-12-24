@@ -42,7 +42,9 @@ are relative to the plugin root, two directories above this file.
   For Indian investor slides, set `report_type="presentation"` with `metrics`,
   `facts` or `filing_text`. Check scale, unit and PDF page.
 - **Earnings calls** — `search_earnings_transcripts`. For the latest call
-  use `coverage`, then set `quarter_filter` to `latest_period`. Use `claims`
+  use `coverage`, then set `quarter_filter` to `latest_period`. To compare
+  companies on the same months, pass a calendar quarter (`2026Q3`) with
+  `quarter_basis="calendar"`. Use `claims`
   for statements, `pressure_points` for analyst questions, `transcript`
   for the call text. When available, use `compact=true` for quotes and
   `rows_per_call` for a sample across calls. Check which calls have no
@@ -86,8 +88,10 @@ are relative to the plugin root, two directories above this file.
 - Cite the exact returned source beside each claim. Use the source label
   as Markdown link text and the supplied URL. In compact results check
   `sources` for the label and use the row's own URL. In pretty filings
-  use the matching Source documents entry. If no URL is available, name
-  the source and say so. Never invent a link.
+  use the matching Source documents entry. When the line of a figure has
+  a # part (`#page=12`), add it to that URL to open the report at the
+  figure. If no URL is available, name the source and say so. Never
+  invent a link or a # part.
 - Check units, scale and signs. State any missing data or access limit.
   Report a concrete defect with `send_feedback` and continue the task.
   Never include credentials or private information.

@@ -37,6 +37,11 @@ note asks for `company_name` next time. `company_filter` is the old name of
 `ticker`; the tool still accepts it, but new calls should use `ticker`.
 `company` is accepted as another name for `ticker` or `company_name`.
 
+`company_name` also finds a company by the name in its filings and by a former
+name. `company_name="Pure Storage"` finds the calls of `P`, which is now named
+Everpure, and the `note` says so. Give a former name in full. A former name is
+not used when another company has that name today.
+
 Companies listed in India are stored under the NSE symbol with the `.NS`
 suffix: `ticker="RELIANCE.NS"`, `ticker="TCS.NS"`, `ticker="M&M.NS"`. Use that
 form. A plain NSE symbol (`ticker="TCS"`) is also read as the `.NS` company;
@@ -140,10 +145,12 @@ word. A returned row can therefore match only part of a multi-term query.
 
 With no company, the search returns the rows that hold all query words. When
 no row holds them all, it returns the rows that hold the most of them, and the
-result's `note` says how many of the words each row holds. With no company and
-very common words (`demand`), the search ranks only the rows of the most recent
-calls. The `note` then gives the dates of those calls and the `date_to` value
-that searches earlier calls. A search with `ticker` or `company_name`, or with
+result's `note` says how many of the words each row holds. The `note` also says
+when rows with fewer of the words were left out, and gives the query with OR
+between the words that returns them too. With no company and
+very common words (`demand`) or no words at all, the search ranks only the rows
+of the most recent calls. The `note` then gives the dates of those calls and the
+`date_to` value that searches earlier calls. A search with `ticker` or `company_name`, or with
 more specific words, ranks the rows of all calls.
 
 Put a company in `ticker` or `company_name`, not in the query words. Most
@@ -258,6 +265,8 @@ companies that you report on in detail.
    `latest_period`, or verify another named exact period, and retain
    `calendar_date`; the same fiscal label can map to different calendar
    windows, while the same calendar quarter can map to different fiscal labels.
+   To compare calls on the same months, pass the calendar quarter with
+   `quarter_basis="calendar"` (see `references/data/calls.md`).
 2. Run the same concise theme terms, filters, and synonym sweep separately for
    each ticker + exact quarter. Do not depend on one 50-row multi-ticker result:
    a prolific company can crowd out peers. Strict matches rank above loose
