@@ -559,6 +559,10 @@ Rules that change the answer:
   close of a day appears some time after the market closes that day. State
   `price_as_of` in the answer. Call `get_market_data` when the user needs the
   current price of one company.
+- Companies listed on the Texas Stock Exchange, such as Energy Transfer (`ET`),
+  Sunoco (`SUN`) and Dillard's (`DDS`), are in the view too. Nasdaq's list does
+  not hold them, so their price comes from another source, and their
+  `price_as_of` can be a day older than that of the other companies.
 - Always `ORDER BY` and `LIMIT`; count the matches first when the list may be
   long.
 - `screener.daily_history` (`ticker`, `trade_date`, `price`, `market_cap`,
