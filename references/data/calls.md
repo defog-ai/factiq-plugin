@@ -24,6 +24,10 @@ the quarter to 31 October 2026 (its `FY2027Q3`) and Adobe's call on the quarter
 to August 2026 (its `FY2026Q3`). With named companies, the note lists the calls
 that were read, each with its fiscal quarter and its date.
 
+Without `quarter_basis`, `quarter_filter` takes only the fiscal label
+(`FY2026Q3`). In `search_company_filings`, a year with a quarter is the calendar
+quarter unless you set `quarter_basis="fiscal"`.
+
 - A quarter belongs to the calendar quarter that holds most of its days, as in
   `search_company_filings`. For a call on a half-year or a full year, the last
   three months count: six months to 31 July 2026 are `2026Q2`.

@@ -563,7 +563,8 @@ Rules that change the answer:
   companies move all interest into the cost of their assets (LGI Homes).
   `interest_expense_empty_reason` says why the value is empty:
   - `no_interest_line`: the company files no interest expense under a US GAAP
-    line that the view reads (it can use an IFRS line), or it has no debt.
+    line that the view reads (for example, a company that reports under IFRS),
+    or it has no debt.
   - `financial_company`: a bank, a broker, an insurer or a registered fund,
     whose interest is a cost of its business. A mortgage REIT can have a value.
   - `no_twelve_months`: a period of the twelve months is missing.
@@ -596,8 +597,9 @@ Rules that change the answer:
   company, such as a new listing, whose tagged filings give no total for it.
   That year's revenue, and its net income when it is not filed, come from the
   company's prospectus or annual report, or from another data source. Totals
-  that are not filed are empty. With a fiscal year, `price_to_sales` can be too
-  high for a company that has grown much since then.
+  that are not filed are empty. For `latest_annual` and `external_annual`,
+  `price_to_sales` can be too high for a company that has grown much since that
+  year.
 - `revenue_ttm` is the net sales of a company that prints no total revenue
   (Novartis, Sanofi). Its other revenue is not in it.
 - A company with two listed share classes (Alphabet `GOOG` and `GOOGL`) has one
