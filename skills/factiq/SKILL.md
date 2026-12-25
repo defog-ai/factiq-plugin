@@ -110,7 +110,8 @@ are relative to the plugin root, two directories above this file.
 Give a single value with its period and source directly. For a table,
 show every requested period and breakdown and the inputs to each ratio.
 For a chart or report, state the finding with its numbers in each title.
-Give each section one claim and plot at most eight series.
+Give each section one claim. Plot at most eight series on one chart. For
+more, show the top seven and "Other", or use small multiples.
 See `references/output/chart-spec.md` for quick charts and
 `references/output/report-spec.md` for reports. For call analysis read the local
 `references/earnings-style.md`.
