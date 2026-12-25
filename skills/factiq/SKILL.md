@@ -109,10 +109,11 @@ are relative to the plugin root, two directories above this file.
 
 Give a single value with its period and source directly. For a table,
 show every requested period and breakdown and the inputs to each ratio.
-For trends or reports use `get_style_guides` for the relevant format.
+For a chart or report, state the finding with its numbers in each title.
+Give each section one claim and plot at most eight series.
 See `references/output/chart-spec.md` for quick charts and
 `references/output/report-spec.md` for reports. For call analysis read the local
-`references/earnings-style.md`. Request individual style guides only.
+`references/earnings-style.md`.
 
 For broad research start with `references/report-patterns/README.md`.
 Use `references/workflow.md` for detailed research steps and

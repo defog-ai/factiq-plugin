@@ -79,7 +79,23 @@ the `date_to` value of the note.
   alone for the companies that used other words.
 - Many companies give an amount in their report and not on the call. Search
   the report text of all companies with `run_sql` on `filings.filing_passages`,
-  50 companies at a time. See `get_style_guides(guides="calls")` for the query.
+  50 companies at a time, with the query below.
+
+```sql
+SELECT DISTINCT ON (p.ticker) p.ticker, c.company_name, p.form_type,
+       p.period_end, p.text, p.source_url
+FROM filings.filing_passages p
+JOIN screener.companies c ON c.ticker = p.ticker
+WHERE p.published_at >= DATE '2026-10-01'
+  AND c.revenue_ttm * c.fx_rate_to_usd >= 10000000000
+  AND p.search_tsv @@ websearch_to_tsquery('english', 'tariff')
+  AND p.text ~* '\$[0-9.,]+ (million|billion).{0,100}tariff|tariff.{0,100}\$[0-9.,]+ (million|billion)'
+ORDER BY p.ticker, p.published_at DESC
+LIMIT 50
+```
+
+A result with 50 rows is not the whole list. Run the query again with
+`AND p.ticker > '<last ticker>'` until a result has fewer than 50 rows.
 
 | Tool | Purpose |
 |---|---|
