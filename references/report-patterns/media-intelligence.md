@@ -351,15 +351,16 @@ discussed.
 ### 5. Media versus earnings
 
 1. Check `search_media_appearances(search_target="coverage")` and
-   `search_earnings_transcripts(search_target="coverage")` first.
+   `search(companies=[...], sources=["documents", "calls"])` first.
 2. Align ticker, person, theme, and comparable dates/fiscal periods. A video's
    publication date is not automatically an earnings-call period.
-3. Search media using the theme sweep above. Search earnings with the same
-   concise vocabulary, exact comparable `quarter_filter`, and appropriate
-   `claims` / `pressure_points` targets.
-4. Keep evidence classes separate. Earnings `verbatim_quote` may support a
-   quotation, and so may a media `verbatim_quote` or the text of a media
-   `transcript` page; media `canonical_paraphrase` supports only a paraphrase.
+3. Search media using the theme sweep above. Search earnings calls with
+   `search`, the same concise vocabulary, the comparable `fiscal_period` or
+   `calendar_period`, and `sources=["calls"]` or `["pressure_points"]`.
+4. Keep evidence classes separate. The words in quotation marks of a call
+   statement may support a quotation, and so may a media `verbatim_quote` or
+   the text of a media `transcript` page; media `canonical_paraphrase` supports
+   only a paraphrase.
 5. Describe media as statements made “outside an earnings call.” Do not imply
    the appearance was necessarily unprepared.
 6. Do not infer a tone shift from paraphrase wording alone. Separate a real

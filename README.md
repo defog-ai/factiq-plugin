@@ -116,16 +116,15 @@ search one topic across many companies and many quarters.
 A second kind of row records the question-and-answer part of the call: what
 the analyst asked for, which firm asked, and whether management confirmed,
 partly answered, deflected, or declined. When management refused to give a
-number, the row names that number. A company profile lists what the company
-usually discloses and what it usually holds back.
+number, the row names that number.
 
-The agent can also read the stored text of one call, a page at a time: each
-question of the Q&A session with the analyst, the firm and every answer, or
-the prepared remarks in the order spoken.
+The agent can also read the stored text of one call from start to end, in
+parts: the prepared remarks and every question and answer, each with its
+speaker.
 
 Coverage includes US-listed companies, the companies of India's Nifty 500
-index, and companies listed in Switzerland. The agent checks the live
-coverage list before it answers.
+index, and companies listed in Switzerland. Each search result about a company
+names the newest call that FactIQ has.
 
 Questions to try:
 
@@ -135,7 +134,8 @@ Questions to try:
 - "Compare what Micron and Nvidia said about capacity over the last four
   quarters."
 
-Tool: `search_earnings_transcripts`. Reference:
+Tools: `search` and `fetch`. Reference:
+[`calls.md`](references/data/calls.md) and
 [`earnings-intelligence.md`](references/report-patterns/earnings-intelligence.md).
 
 ### Satellite data for any country, state, or map box
@@ -208,8 +208,7 @@ Tool: `run_sql` on the `portwatch` schema. Reference:
 FactIQ reads company reports from the US Securities and Exchange Commission
 (10-K, 10-Q, 8-K, 20-F, 40-F, and 6-K) and from the regulators or exchanges of
 Germany, the UK, France, Switzerland, India, Japan, and South Korea. Every
-figure carries a link to the filing it came from. When the page of a figure in
-a PDF report is known, the link opens that page. The data goes beyond the
+figure carries a link to the filing it came from. The data goes beyond the
 three financial statements:
 
 - **Segment detail**: revenue and profit by business, product, and region.
@@ -219,26 +218,25 @@ three financial statements:
   in Japan, this is the company's own forecast for the fiscal year and its
   first half, as its first-quarter and third-quarter earnings releases print
   it.
-- **Figures as reported by a past date**: for a US company, each figure as
-  the latest report published by that date stated it, and the first reported
-  value of a figure that a later report changed.
+- **Figures as reported by a past date**: each figure as the reports published
+  by that date stated it.
 - **IPO prospectuses** (S-1, F-1, and the final prospectus): the statement
   figures for the years before the first periodic report, and the offering
   price, shares offered, and proceeds.
-- **Management commentary** from the MD&A section and the earnings press
-  release, each with its exact quote.
 - **Risk-factor changes**: the risks that a US company added, changed, or
   removed in its annual report compared with the year before, with the changed
   passage quoted.
 - **Filing text**: passages of a company's own filing text, found by a word
   or phrase search. For a US company the text is the business section, the
-  risk factors, MD&A, the notes to the financial statements, the share
-  and dividend section of the annual report, and earnings press releases. For a
+  risk factors, management's discussion (MD&A), the notes to the financial
+  statements, the share and dividend section of the annual report, and earnings
+  press releases. For a
   foreign company that files with the SEC the text holds the description of
   the business and the operating review of its 20-F annual report, its 6-K
   reports, and its 40-F annual report, with their exhibits. For a company listed in
   Germany, the UK, France, Switzerland, or India the text is the pages of its
-  PDF reports, and each passage gives its page.
+  PDF reports, and each passage gives its page. For a company listed in Japan or
+  South Korea the text is in Japanese or Korean, from 2024 on.
 - **Indian investor presentations** give reported financial and operating
   figures with the source PDF and page. See the [filings guide](references/data/filings.md)
   for a Canara Bank example and the [SQL guide](references/data/sql-guide.md)
@@ -258,8 +256,10 @@ Questions to try:
   latest 10-Q?"
 - "List the offering price and proceeds from a company's IPO prospectus."
 
-Tool: `search_company_filings`; `run_sql` on the `filings` and `sec` schemas
+Tools: `search` and `fetch`; `run_sql` on the `filings` and `sec` schemas
 for comparisons across companies. Reference:
+[`company-search.md`](references/data/company-search.md),
+[`filings.md`](references/data/filings.md) and
 [`schemas.md`](references/data/schemas.md).
 
 ### Trade from each country's own customs records
@@ -342,9 +342,8 @@ OAuth). Every tool except `send_feedback` only reads data.
 | `search_datasets`, `describe_dataset`, `search_series` | Find a dataset or a series by key word |
 | `get_series` | Returns one series, with optional year-over-year and other transforms |
 | `run_sql` | Runs one read-only SQL query for joins, pivots, and totals |
-| `search`, `fetch` | Search the figures, filings, calls, and interviews of companies in one call, and open a document of the result |
-| `search_company_filings` | Filed figures, segments, guidance, KPIs, commentary, risk-factor changes, and filing text for one company |
-| `search_earnings_transcripts` | Earnings-call statements and analyst question-and-answer rows |
+| `search` | Figures, segments, guidance, KPIs, filing text, earnings calls, and interviews of up to 10 companies in one call; the questions that analysts pressed on, risk-factor changes, and officers; or the list of companies whose texts hold some words |
+| `fetch` | The text of one report, call, or interview of a search result |
 | `search_media_appearances` | Statements from podcasts, TV interviews, conference talks, and central-bank documents |
 | `get_geo_data` | Satellite indicators for a country, state, or map box |
 | `get_market_data` | Quotes, price history, profiles, FX, and commodities |
@@ -541,11 +540,11 @@ in any supported client auto-invokes the skill. In Claude Code you can also
 start the question with the `/factiq:factiq` command.
 
 For an earnings question such as "What did Micron management say on its latest
-call?", the skill checks live transcript coverage first, pins the exact fiscal
-quarter, and then retrieves bounded management-claim and Q&A-pressure rows for
-that same call. It keeps spoken remarks separate from formal guidance and SEC
-filed actuals. When the question needs a full exchange, it reads the stored
-text of that call a page at a time.
+call?", the skill finds the newest stored call first, and then reads the
+statements and the analyst questions of that same call, each with its speaker,
+exact quote, and link. It keeps spoken remarks separate from formal guidance
+and reported figures. When the question needs a full exchange, it reads the
+stored text of that call, part by part.
 
 For a media question such as "How has Jensen Huang discussed export controls
 outside earnings calls?", the skill checks company-level structured coverage,
@@ -581,7 +580,6 @@ authors a local output. Data access uses the **FactIQ MCP server** bundled in
 │             get_data_catalog
 │  fetch      run_sql (read-only), get_series, get_market_data,
 │             search, fetch,
-│             search_company_filings, search_earnings_transcripts,
 │             search_media_appearances, search_news, get_geo_data
 └──────────────┬──────────────┘
                │

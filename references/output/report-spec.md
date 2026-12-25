@@ -113,8 +113,8 @@ section's charts, and use a text panel when the prose *is* the panel.
 ### Quote panels
 
 A `quote` chart is an **attributed-quote panel**: a titled group of 1–8
-related verbatim quotes (the home for `search_earnings_transcripts`
-`verbatim_quote` values). Quoted speech never goes in a text panel body or
+related verbatim quotes (the home for the words in quotation marks of the
+call statements in a `search` result). Quoted speech never goes in a text panel body or
 the narrative — it renders here with speaker attribution and a source line.
 Quotes must be verbatim; give the words only (no surrounding quotation
 marks — the page adds typographic quotes).
@@ -131,7 +131,7 @@ Per-quote fields: `speaker_role` ("CEO", "cfo" — rendered uppercased),
 `affiliation` ("Micron (MU)" or the analyst's firm), `context` (a short
 kicker like "On HBM supply"), `source_label` (the citation line, e.g.
 "Micron (MU) FY2026Q3 earnings call transcript · Q&A" — compose it from the
-company or `reporting_ticker`, `fiscal_period`, and `section`, never the
+company or ticker, the fiscal period, and the part of the call, never the
 ingestion vendor).
 
 ```json
@@ -153,9 +153,9 @@ ingestion vendor).
 }
 ```
 
-Attribute honestly: check the claim row's `assertion_status` and never
-present an `analyst_hypothesized` quote as management's own words — attribute
-it to the analyst. Like text panels, quote panels don't satisfy the
+Attribute honestly: check the role after the speaker's name and never
+present the words of an `(analyst)` as management's own words — attribute
+them to the analyst. Like text panels, quote panels don't satisfy the
 at-least-one-chart requirement.
 
 ### Sources

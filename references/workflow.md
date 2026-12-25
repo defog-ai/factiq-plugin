@@ -169,7 +169,7 @@ Three output modes:
    news is saying about a company, sector, or economy right now, use
    `search_news` — each business article carries keywords, a geography, and a
    one-sentence investor angle, plus the tickers it names; chase a company
-   story with `get_market_data` or `search_earnings_transcripts`, and a macro
+   story with `get_market_data` or `search`, and a macro
    story with `search_series`/`run_sql`.
 
    Three kinds of fact go out of date quickly, or are often reported wrongly
@@ -185,12 +185,13 @@ Three output modes:
      disagree, use the price history.
    - **Figures that management updates from call to call** (a business's
      share of sales, product or channel mix, guidance, targets). Before you
-     call such a figure the latest one, read `coverage` for the company and
-     search its most recent call for the same topic. If the most recent call
-     does not repeat the figure, use the newest call that does, and say that
-     later calls did not update it. Give the call date beside the figure.
-     The steps are under **Latest figure** in the earnings quick reference
-     below.
+     call such a figure the latest one, search the topic with
+     `sources=["calls"]` and `newest_first=true`, and check that the first
+     statement comes from the newest call, which the result names. If the most
+     recent call does not repeat the figure, use the newest call that does, and
+     say that later calls did not update it. Give the call date beside the
+     figure. The steps are under **The newest statement on a topic** in
+     `references/data/calls.md`.
    - **Policy that changes often** (tariff rates, sanctions, export
      controls, subsidy rules, a central bank's policy rate). Before you state
      the rule that applies now, look for the latest change. For a policy
@@ -238,9 +239,10 @@ Three output modes:
    When an answer reports a company's debt, give the part due within twelve
    months and the rest as two figures, with the date of the next large
    maturity. In US filings the concept "Long term debt" includes the part
-   due within a year. Look in `search_company_filings` for the current
-   portion and for the repayments due in the next twelve months (for
-   example `query="debt"`) before you describe debt as long term.
+   due within a year. Look in `search` for the current portion and for the
+   repayments due in the next twelve months (for example
+   `figures=["current portion of long-term debt", "long-term debt maturities next twelve months"]`)
+   before you describe debt as long term.
 
 ## References
 
