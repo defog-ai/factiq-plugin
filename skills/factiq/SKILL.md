@@ -71,7 +71,7 @@ are relative to the plugin root, two directories above this file.
 - Use calendar quarters for a year and quarter unless the user specifies
   fiscal quarters or the calendar quarter has not ended. Give the dates
   of fiscal periods. For what was known on a day use `as_of` in `search`. The
-  result names the documents and values that it leaves out.
+  result says how many documents and values it leaves out.
 - Match periods by calendar date. Use `get_series` with
   `transform="yoy_pct"` for growth or `"yoy_diff"` for a rate.
   Never compare by row position. Name missing periods in `coverage_note`.

@@ -73,9 +73,13 @@ Each line is one measure:
 
 ## Periods
 
-- A fiscal year has the name of the calendar year in which it ends. For a year
-  that ends on 31 March, fiscal 2027 runs from 1 April 2026 to 31 March 2027.
-  Many Japanese companies call that year "FY2026", so give the dates with the
+- For most companies FactIQ names a fiscal year after the calendar year in which
+  it ends. For a year that ends on 31 March, fiscal 2027 runs from 1 April 2026
+  to 31 March 2027. Many Japanese companies call that year "FY2026".
+- Some companies whose year ends in January or early February name it after the
+  year before, and FactIQ does the same. Target's year to 31 January 2026 is
+  FY2025 (so at Home Depot, Lowe's and Macy's); Walmart's year to the same day is
+  FY2026. Take the name of the year from a result, and give the dates with the
   value.
 - A quarter that the user names with a year ("Q3 2022") is the calendar quarter
   of that name: `calendar_period="2022Q3"`. Use `fiscal_period="2022Q3"` when
@@ -170,8 +174,9 @@ names them.
   lines name the reports without an entry, and why. Such a report is not shown to
   be unchanged. For all risk factors of a 10-K use `section="item_1a"`.
 - `sources=["officers"]` gives the officers and directors in office, from the
-  last annual report or prospectus, and the changes that the company reported
-  after it in an 8-K. Use it for "who is the CFO" and "when did the CEO change".
+  last annual report or prospectus with the later changes, and the list of the
+  changes that the company reported in an 8-K, newest first, also older ones.
+  Use it for "who is the CFO" and "when did the CEO change".
   The list is of today. For a day in the past only the changes up to it come.
   Directors elected at an annual meeting are not in these 8-Ks, and a foreign
   company that files a 20-F files no 8-K.

@@ -15,10 +15,10 @@ the stored calls. For the list of calls:
 search(companies=["MU"], sources=["documents", "calls"])
 ```
 
-`fetch(id="17195")` reads the call with this id from its start.
-`fetch(id="MU::FY2027Q1")`, the ticker and the fiscal quarter, opens it too. Each
-turn has the name and the role of the speaker. Most calls are longer than one
-result: go on with the id at the end of the text until no id is given. Use
+`fetch(id="17195")` reads the call with this id from its start. Take the id from
+the result, and do not build one from the ticker and the quarter. Each turn has
+the name and the role of the speaker. Most calls are longer than one result: go
+on with the id at the end of the text until no id is given. Use
 `max_characters=45000` for longer parts. Read the whole call before you say that
 something was not said on it.
 
@@ -69,7 +69,8 @@ search(companies=["MU"], sources=["pressure_points"], fiscal_period="2027Q1")
 
 Each entry has the question, who asked it, and how management answered:
 confirmed, partial, deflected or declined. When management refused to give a
-number, the entry names it. Then come the exact words, the call and its link.
+number, the entry names it. Then come the exact words. The call and its link
+stand above its entries.
 
 - Without a topic the newest call comes first. With a topic in `query`, the
   entries with all of its words come first.
@@ -161,7 +162,8 @@ search(must_have=["tariff", "price increase"], sources=["calls"], date_from="202
 
 - Calls of companies listed in the US, and of companies listed in India (`TCS.NS`),
   Switzerland (`NESN.SW`) and other countries. The line "NEWEST DOCUMENTS HELD"
-  gives the first year. When a company has no stored call, the result says so.
+  gives the first year. When this line names no call, FactIQ has no call of the
+  company.
 - The fiscal year of most Indian companies ends in March, so FY2026Q1 is April to
   June 2025.
 - Most Swiss companies hold two calls a year. The call on the half-year has the
