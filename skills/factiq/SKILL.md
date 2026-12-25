@@ -30,35 +30,27 @@ when you need a list of sources or the shared table definitions.
 Read the relevant reference below only when you need its details. Paths
 are relative to the plugin root, two directories above this file.
 
-- **Companies** — `search`, when it is in the tool list. One call with the
-  question in `query` and all companies in `companies` reads their figures,
-  filings, calls and interviews. `fetch` opens a document by the id in a
-  result. Without a company, `search` lists the companies whose texts hold the
-  words. Values with `*` are computed by FactIQ. See
-  `references/data/company-search.md`. The next two tools hold what `search`
-  does not: officers, changes in risk factors, the full list of measures, and
-  analysts' `pressure_points`.
-- **Reported figures** — `search_company_filings` with the company ticker
-  and `concept` for one measure, such as revenue. Use `coverage` for available
-  periods, `metrics` for labels and segments, `facts` for values. Inspect
-  `series_counts` before saying a breakdown is missing. For exact wording,
-  search `filing_text` with a query. If the tool offers `compact`, use
-  `compact=true` for excerpts and expand the relevant passages. See
-  `references/data/filings.md` for filters, signs, guidance and sources.
-  For selected UK and French reports, `search_target="findings"` returns
-  model-reviewed summaries and cited passages. Check `coverage` for counts.
-  For Indian investor slides, set `report_type="presentation"` with `metrics`,
-  `facts` or `filing_text`. Check scale, unit and PDF page.
-- **Earnings calls** — `search_earnings_transcripts`. For the latest call
-  use `coverage`, then set `quarter_filter` to `latest_period`. To compare
-  companies on the same months, pass a calendar quarter (`2026Q3`) with
-  `quarter_basis="calendar"`. Use `claims`
-  for statements, `pressure_points` for analyst questions, `transcript`
-  for the call text. When available, use `compact=true` for quotes and
-  `rows_per_call` for a sample across calls. Check which calls have no
-  rows on the page. To list the companies that said something, use
-  `rows_per_company=1` with no company, and `min_revenue_usd` for large
-  companies only. For details see `references/data/calls.md`.
+- **Companies** — `search`. One call with the question in `query` and all
+  companies in `companies` reads their figures, filings, calls and interviews.
+  `fetch` opens a document by the id in a result. Without a company, `search`
+  lists the companies whose texts hold the words. The parameter for each kind
+  of question is in `references/data/company-search.md`. When `search` is not
+  in your tool list, the start of that file says what to use.
+- **Reported figures** — `search` with `figures=["revenue"]`, and
+  `fiscal_period` or `calendar_period` for the periods. A value with `*` was
+  computed by FactIQ. Use `metric_class="guidance"` for the targets of the
+  company. For exact wording use `sources=["filings"]` with a query. For Indian
+  investor slides set `report_type="presentation"`, and check scale, unit and
+  PDF page. For changes in risk factors use `sources=["risk_changes"]`, and for
+  the people in office `sources=["officers"]`. See `references/data/filings.md`
+  for markets, periods, guidance and sources.
+- **Earnings calls** — `search` with `sources=["calls"]`. The result names the
+  newest call and its id. `fetch` with this id reads the whole call, in parts.
+  To compare companies on the same months, use `calendar_period="2026Q3"`. For
+  the questions that analysts pressed on, use `sources=["pressure_points"]`. To
+  list the companies that said something, use `must_have` and no company, and
+  `min_revenue_usd` for large companies only or `countries` for some countries.
+  For details see `references/data/calls.md`.
 - **Interviews, podcasts, government and central bank documents** —
   `search_media_appearances`. See `references/data/media.md`.
   Use `search_news` for recent news.
@@ -78,29 +70,27 @@ are relative to the plugin root, two directories above this file.
 
 - Use calendar quarters for a year and quarter unless the user specifies
   fiscal quarters or the calendar quarter has not ended. Give the dates
-  of fiscal periods. For values known by a date use `as_of` on supported
-  filings and `date_to` for calls. Check the returned exclusions.
+  of fiscal periods. For what was known on a day use `as_of` in `search`. The
+  result says how many documents and values it leaves out.
 - Match periods by calendar date. Use `get_series` with
   `transform="yoy_pct"` for growth or `"yoy_diff"` for a rate.
   Never compare by row position. Name missing periods in `coverage_note`.
 - Most results hold up to 50 rows. Market prices can return 500.
-  Use `compact=true` when available for short pages of facts, prices and
-  transcript text. Aggregate in SQL or narrow the dates for long series. For paged data
-  repeat the same request with `offset=next_offset` until you have the
-  evidence requested. Read every page for a total or exhaustive list.
-  State any gaps. Do not count a per-call sample as all matches.
-- Quote only `verbatim_quote`, transcript text, filing passages, or the words
-  in quotation marks of a statement in a `search` result.
-  Preserve `[…]` and identify the speaker. An analyst's premise and a
+  Use `compact=true` for long price histories.
+  Aggregate in SQL or narrow the dates for long series. For paged data
+  repeat the same request with the `offset` that the result gives until you
+  have the evidence requested. Read every page for a total or exhaustive list.
+  State any gaps. A `search` result says how many more statements, passages or
+  figures are stored. Do not count its first page as all matches.
+- Of a `search` result quote only the words in quotation marks of a statement,
+  or the text of a document. Of `search_media_appearances` quote
+  `verbatim_quote`. Preserve `[…]` and identify the speaker. An analyst's premise and a
   refusal to confirm it give no management guidance. Keep reported
   figures, guidance and spoken estimates separate.
-- Cite the exact returned source beside each claim. Use the source label
-  as Markdown link text and the supplied URL. In compact results check
-  `sources` for the label and use the row's own URL. In pretty filings
-  use the matching Source documents entry. When the line of a figure has
-  a # part (`#page=12`), add it to that URL to open the report at the
-  figure. If no URL is available, name the source and say so. Never
-  invent a link or a # part.
+- Cite the exact returned source beside each claim. Use the name of the source
+  as Markdown link text and the supplied URL. The number in brackets after a
+  figure is the number of its source in the list at the end of the result. If
+  no URL is available, name the source and say so. Never invent a link.
 - Check units, scale and signs. State any missing data or access limit.
   Report a concrete defect with `send_feedback` and continue the task.
   Never include credentials or private information.

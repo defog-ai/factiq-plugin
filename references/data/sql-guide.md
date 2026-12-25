@@ -605,7 +605,7 @@ Rules that change the answer:
 - A company with two listed share classes (Alphabet `GOOG` and `GOOGL`) has one
   row, under one of them. Find it by any class with
   `WHERE 'GOOGL' = ANY(share_class_tickers)`.
-- For the filed values behind a row, call `search_company_filings` with the
+- For the filed values behind a row, call `search` with the
   ticker, or join `filings` tables on `issuer_id`.
 
 ### Single quarters: `screener.company_quarters`
@@ -672,7 +672,7 @@ Rules that change the answer:
 - Money is in `reporting_currency`. For a limit in US dollars multiply by
   `fx_rate_to_usd`, or use `revenue_ttm_usd`.
 - NULL means that this view has no figure. The company files no such line, or
-  files it under a name that the view does not read; `search_company_filings`
+  files it under a name that the view does not read; `search`
   can have it. A filter on the column leaves the company out. Many banks file
   no revenue line. About 6 in 10 companies have no gross profit here.
   `revenue - cost_of_revenue` gives it for about a quarter of those, but not
