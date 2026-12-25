@@ -132,6 +132,8 @@ search(must_have=["tariff", "price increase"], sources=["calls"], date_from="202
   with at least that market value, and covers only companies with a US listing.
   Companies whose size FactIQ does not have are left out, and the result says how
   many.
+- `countries` keeps the companies of some countries: `["IN"]`, `["Europe"]`,
+  `["not US"]`.
 - The lines above the list say what the number of companies counts. Give these
   limits with the number.
 - Many companies give an amount in their report and not on the call. Use

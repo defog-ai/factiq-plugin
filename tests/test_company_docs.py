@@ -77,7 +77,7 @@ class CompanyDocumentationTests(unittest.TestCase):
                 "date_to", "fiscal_period", "calendar_period", "list_companies",
                 "must_have", "metric_class", "concept_id", "report_type", "section",
                 "claim_family", "person", "institution", "newest_first",
-                "min_revenue_usd", "min_market_cap_usd", "limit", "offset",
+                "min_revenue_usd", "min_market_cap_usd", "countries", "limit", "offset",
                 "max_characters",
             ],
         )

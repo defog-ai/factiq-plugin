@@ -94,6 +94,9 @@ search(must_have=["tariff", "price increase"], sources=["calls"], date_from="202
 - `must_have` (up to 8 words or phrases) keeps companies with a text that has
   all of them. Use it when the number of companies matters. Without it,
   companies with more words of `query` come first.
+- `countries=["IN"]` keeps the companies of a country. Names work too:
+  `["Germany", "FR"]`, `["Europe"]`, `["EU"]`. `["not US"]` leaves a country out.
+  The country is often that of the registered office: Medtronic is Irish.
 - `OR` in capital letters means one of the parts beside it, in `query` and in a
   value of `must_have`: `query='"low income" OR "lower income"'`. A text needs
   all words of its part, so keep each part short.

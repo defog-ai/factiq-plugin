@@ -49,8 +49,8 @@ are relative to the plugin root, two directories above this file.
   To compare companies on the same months, use `calendar_period="2026Q3"`. For
   the questions that analysts pressed on, use `sources=["pressure_points"]`. To
   list the companies that said something, use `must_have` and no company, and
-  `min_revenue_usd` for large companies only. For details see
-  `references/data/calls.md`.
+  `min_revenue_usd` for large companies only or `countries` for some countries.
+  For details see `references/data/calls.md`.
 - **Interviews, podcasts, government and central bank documents** —
   `search_media_appearances`. See `references/data/media.md`.
   Use `search_news` for recent news.
