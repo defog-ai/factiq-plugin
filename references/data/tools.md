@@ -13,8 +13,12 @@ For Indian investor presentations, `search_company_filings` accepts
 See [filings](filings.md) for an example and [SQL](sql-guide.md)
 for distinct observations across decks.
 
+For questions about companies see [`search` and `fetch`](company-search.md).
+
 | Tool | Purpose |
 |---|---|
+| `search` (`query?`, `companies?`, `figures?`, `sources?`, `as_of?`, `date_from?`, `date_to?`, `fiscal_period?`, `calendar_period?`, `list_companies?`, `must_have?`, `metric_class?`, `concept_id?`, `report_type?`, `section?`, `claim_family?`, `person?`, `institution?`, `newest_first?`, `min_revenue_usd?`, `min_market_cap_usd?`, `limit?`, `offset?`, `max_characters?`) | Figures, filings, earnings calls and interviews of up to 10 companies in one call, or the list of companies whose texts hold the words. |
+| `fetch` (`id`, `max_characters?`) | The text of one document of a `search` result, in reading order. |
 | `get_data_catalog` (`schemas?`, `full?`) | Per-schema index + the shared table DDL. Use only for the list of sources or table definitions. `full=true` returns the heavy per-dataset dump (rarely needed — use `describe_dataset`). Schemas listed under `schemas_without_data` have no rows — skip them. Schemas listed under `schemas_with_dimension_values` also have the table `dimension_values` (see `references/data/sql-guide.md`). |
 | `search_datasets` (`query`, `schemas?`, `limit?`) | Keyword (not semantic) ranking of datasets across all schemas. **The first discovery step** — find the right `schema` + `dataset_code`. `series_title_matches` lists datasets with series that match the search, each with example series to read with `get_series`; `words_not_matched` on an example names the search words that the series does not cover; `series_title_matches_unread` lists datasets whose series could not be read in time (search them with `search_series`). When the query is the name of a traded product, `trade_products` gives its HS codes and the customs datasets that hold trade by HS code. `other_tools` names the tool that returns the data when it is not in a dataset (market prices, satellite weather, filings, calls, documents), with example parameters. |
 | `describe_dataset` (`schema`, `dataset_code`) | Full metadata for one dataset: topic, methodology, base-change notice, dimensions, example series. Call after `search_datasets`. |

@@ -30,6 +30,14 @@ when you need a list of sources or the shared table definitions.
 Read the relevant reference below only when you need its details. Paths
 are relative to the plugin root, two directories above this file.
 
+- **Companies** — `search`, when it is in the tool list. One call with the
+  question in `query` and all companies in `companies` reads their figures,
+  filings, calls and interviews. `fetch` opens a document by the id in a
+  result. Without a company, `search` lists the companies whose texts hold the
+  words. Values with `*` are computed by FactIQ. See
+  `references/data/company-search.md`. The next two tools hold what `search`
+  does not: officers, changes in risk factors, the full list of measures, and
+  analysts' `pressure_points`.
 - **Reported figures** — `search_company_filings` with the company ticker
   and `concept` for one measure, such as revenue. Use `coverage` for available
   periods, `metrics` for labels and segments, `facts` for values. Inspect
@@ -81,7 +89,8 @@ are relative to the plugin root, two directories above this file.
   repeat the same request with `offset=next_offset` until you have the
   evidence requested. Read every page for a total or exhaustive list.
   State any gaps. Do not count a per-call sample as all matches.
-- Quote only `verbatim_quote`, transcript text or filing passages.
+- Quote only `verbatim_quote`, transcript text, filing passages, or the words
+  in quotation marks of a statement in a `search` result.
   Preserve `[…]` and identify the speaker. An analyst's premise and a
   refusal to confirm it give no management guidance. Keep reported
   figures, guidance and spoken estimates separate.

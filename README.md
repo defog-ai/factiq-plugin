@@ -342,6 +342,7 @@ OAuth). Every tool except `send_feedback` only reads data.
 | `search_datasets`, `describe_dataset`, `search_series` | Find a dataset or a series by key word |
 | `get_series` | Returns one series, with optional year-over-year and other transforms |
 | `run_sql` | Runs one read-only SQL query for joins, pivots, and totals |
+| `search`, `fetch` | Search the figures, filings, calls, and interviews of companies in one call, and open a document of the result |
 | `search_company_filings` | Filed figures, segments, guidance, KPIs, commentary, risk-factor changes, and filing text for one company |
 | `search_earnings_transcripts` | Earnings-call statements and analyst question-and-answer rows |
 | `search_media_appearances` | Statements from podcasts, TV interviews, conference talks, and central-bank documents |
@@ -579,6 +580,7 @@ authors a local output. Data access uses the **FactIQ MCP server** bundled in
 │  discover   search_datasets, describe_dataset, search_series,
 │             get_data_catalog
 │  fetch      run_sql (read-only), get_series, get_market_data,
+│             search, fetch,
 │             search_company_filings, search_earnings_transcripts,
 │             search_media_appearances, search_news, get_geo_data
 └──────────────┬──────────────┘
