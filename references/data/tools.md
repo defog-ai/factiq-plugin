@@ -4,20 +4,16 @@ All FactIQ tools are MCP tools provided by the `factiq` MCP server.
 
 ### Data
 
-For UK and French reports, `search_company_filings` with
-`search_target="findings"` searches reviewed disclosures with citations.
-Use `coverage` for availability and `filing_text` for exact wording.
+For questions about companies start with [`search` and `fetch`](company-search.md).
+More on [company reports](filings.md) and [earnings calls](calls.md).
 
-For Indian investor presentations, `search_company_filings` accepts
-`report_type="presentation"` for metrics, facts and filing text.
-See [filings](filings.md) for an example and [SQL](sql-guide.md)
-for distinct observations across decks.
-
-For questions about companies see [`search` and `fetch`](company-search.md).
+For the slides of Indian companies `search` takes `report_type="presentation"`.
+The figures of these slides are in the `filings` schema: see
+[SQL](sql-guide.md).
 
 | Tool | Purpose |
 |---|---|
-| `search` (`query?`, `companies?`, `figures?`, `sources?`, `as_of?`, `date_from?`, `date_to?`, `fiscal_period?`, `calendar_period?`, `list_companies?`, `must_have?`, `metric_class?`, `concept_id?`, `report_type?`, `section?`, `claim_family?`, `person?`, `institution?`, `newest_first?`, `min_revenue_usd?`, `min_market_cap_usd?`, `limit?`, `offset?`, `max_characters?`) | Figures, filings, earnings calls and interviews of up to 10 companies in one call, or the list of companies whose texts hold the words. |
+| `search` (`query?`, `companies?`, `figures?`, `sources?`, `as_of?`, `date_from?`, `date_to?`, `fiscal_period?`, `calendar_period?`, `list_companies?`, `must_have?`, `metric_class?`, `concept_id?`, `report_type?`, `section?`, `claim_family?`, `person?`, `institution?`, `newest_first?`, `min_revenue_usd?`, `min_market_cap_usd?`, `countries?`, `limit?`, `offset?`, `max_characters?`) | Figures, filings, earnings calls and interviews of up to 10 companies in one call, or the list of companies whose texts hold the words. `sources` takes `figures`, `filings`, `calls`, `interviews`, `official` (documents of central banks and governments), `documents` (the list of stored reports and calls), `pressure_points` (questions that analysts pressed on), `risk_changes` (changes of the risk factors of SEC reports) and `officers` (officers and directors of a company that files with the SEC). |
 | `fetch` (`id`, `max_characters?`) | The text of one document of a `search` result, in reading order. |
 | `get_data_catalog` (`schemas?`, `full?`) | Per-schema index + the shared table DDL. Use only for the list of sources or table definitions. `full=true` returns the heavy per-dataset dump (rarely needed — use `describe_dataset`). Schemas listed under `schemas_without_data` have no rows — skip them. Schemas listed under `schemas_with_dimension_values` also have the table `dimension_values` (see `references/data/sql-guide.md`). |
 | `search_datasets` (`query`, `schemas?`, `limit?`) | Keyword (not semantic) ranking of datasets across all schemas. **The first discovery step** — find the right `schema` + `dataset_code`. `series_title_matches` lists datasets with series that match the search, each with example series to read with `get_series`; `words_not_matched` on an example names the search words that the series does not cover; `series_title_matches_unread` lists datasets whose series could not be read in time (search them with `search_series`). When the query is the name of a traded product, `trade_products` gives its HS codes and the customs datasets that hold trade by HS code. `other_tools` names the tool that returns the data when it is not in a dataset (market prices, satellite weather, filings, calls, documents), with example parameters. |
@@ -30,14 +26,15 @@ For questions about companies see [`search` and `fetch`](company-search.md).
 | `search_news` (`query?`, `tickers?`, `topic?`, `sources?`, `start_date?`, `end_date?`, `sort?`, `limit?`) | Search FactIQ's curated business-news feed — public RSS headlines and summaries from Bloomberg, the Financial Times, and the Wall Street Journal, plus India-macro (Zerodha Daily Brief, ET HealthWorld) and global-health sources (WHO, ECDC, CDC, STAT News, KFF), aggregated and processed by FactIQ so each article carries the listed companies it names (`{symbol, exchange, country}`) and an `analysis` block: searchable keywords, a geography, and an `angle` — one sentence on why the story matters to an investor. Company stories get analysis too, not just macro ones; only content with no business read at all (sports, lifestyle, celebrity) comes back with `analysis: null`. Results are headline + short publisher summary + link out, never full articles. `query` is lexical full-text over the headline, the publisher summary and the article's `analysis` fields (keywords, geography, angle), so a subject that an article covers without naming it in the headline still matches — start with short concrete stems (`"obesity drug"`, `"rate cut"`, `"ai governance"`); if no article holds every word of a multi-word query, the tool searches once more without the numbers and common words, and keeps only the articles that hold the least common remaining word and at least one other word of the query; such a result has `meta.query_mode: "any_term"`, and `meta.note` says which words were used. When a word of the query is in no stored article, or the second search finds nothing, the result has no rows and `meta.note` names the word to drop or replace: search again with other words before you say the news holds nothing on the subject. `tickers` matches share classes and cross-listings automatically (GOOG also finds GOOGL-tagged articles, TSM its Taiwan listing) — pass whichever symbol you know; most macro stories name no listed company, so zero ticker matches is a normal answer. `topic` is one of markets / economics / companies / technology / politics / world / energy / health / india / opinion — combined with a `query` it is a ranking preference (matching sections rank first, but strong matches from other sections still return, since stories often run outside their obvious feed); without a query it filters to the topic's feeds. `sort` is `"latest"` (default) or `"relevance"` (needs a query); `limit` 1–50 (default 20). Coverage is recent news (most feeds start late 2025) — treat it as a current-events lens, not an archive. |
 
 The earnings-call writing rules are a file of this plugin: read
-`references/earnings-style.md` before writing from `search_earnings_transcripts`.
+`references/earnings-style.md` before writing about earnings calls.
 
-Every row-returning tool (`run_sql`, `get_series`, `search_company_filings`,
-`search_earnings_transcripts`, `search_media_appearances`) returns **at most 50
-rows**, but the remedy is tool-specific:
+Every row-returning tool (`run_sql`, `get_series`, `search_media_appearances`)
+returns **at most 50 rows**, but the remedy is tool-specific:
 
 - For `run_sql`, aggregate to the needed grain; for a long `get_series`
   result, use `from_year` / `to_year`. See **Context budget** below.
+- `search` returns text of a fixed size, not rows. The result says when more is
+  stored and which `offset` gives it.
 
 ## Context budget — the 50-row cap
 
