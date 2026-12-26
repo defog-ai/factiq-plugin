@@ -43,10 +43,11 @@ scrapers:
   India MOSPI and RBI, ONS, Eurostat, IMF, World Bank, BIS, WHO, and more.
 - **[Market data, a stock screener, and business news](#market-data-stock-screener-and-business-news)**.
 
-You need no code and no database of your own, only a free
-[FactIQ account](https://factiq.com). Go to [Install](#install) for Claude,
-ChatGPT, Claude Code, and Codex, or connect any MCP client to
-`https://api.factiq.com/mcp`.
+You need no code and no database of your own. In Claude Code, Codex, and your
+own agent you can read single series of official statistics without an account.
+Everything else needs a free [FactIQ account](https://www.factiq.com). Go to
+[Install](#install) for Claude, ChatGPT, Claude Code, and Codex, or connect any
+MCP client to `https://api.factiq.com/mcp`.
 
 ## What you can ask
 
@@ -421,7 +422,13 @@ Code namespaces skills installed from plugins, so its manual invocation is:
 |---|---|
 | `/factiq:factiq <question>` | Run an analysis and get a sourced answer, chart JSON, or report |
 
-Finally, authenticate the MCP server:
+You can now ask about official statistics such as inflation, jobs, or GDP. This
+needs no account, unless you work in a cloud session. If Claude Code asks for a
+sign-in first, for example because you installed FactIQ before 26 December 2026,
+follow the steps below.
+
+For company filings, earnings calls, interviews, news, market prices, satellite
+data, and SQL, sign in:
 
 1. Run **`/mcp`**.
 2. Select **factiq** from the list of servers.
@@ -451,15 +458,19 @@ codex plugin marketplace add defog-ai/factiq-plugin
 codex plugin add factiq@factiq
 ```
 
-Then authorize the MCP server:
+Start a new Codex thread after installation. The skill auto-invokes for
+economic/financial data questions. Official statistics such as inflation, jobs,
+or GDP need no account.
+
+For company filings, earnings calls, interviews, news, market prices, satellite
+data, and SQL, sign in:
 
 ```bash
 codex mcp login factiq
 ```
 
 Complete the browser sign-in (the same FactIQ login: email, Google, or
-passkey). Start a new Codex thread after installation; the skill auto-invokes
-for economic/financial data questions.
+passkey), then start a new thread.
 
 <details>
 <summary>Update an existing Codex install</summary>
@@ -483,8 +494,9 @@ Add the MCP server directly to your Codex config (`~/.codex/config.toml`):
 url = "https://api.factiq.com/mcp"
 ```
 
-Then `codex mcp login factiq`. The skill won't auto-invoke without the plugin,
-but the MCP tools are available for manual use.
+Then run `codex mcp login factiq` when you need more than official statistics.
+The skill won't auto-invoke without the plugin, but the MCP tools are available
+for manual use.
 
 For Claude Code without the plugin:
 
@@ -492,7 +504,7 @@ For Claude Code without the plugin:
 claude mcp add --transport http factiq https://api.factiq.com/mcp
 ```
 
-Then authorize with `/mcp`.
+Then sign in with `/mcp` when you need more than official statistics.
 </details>
 
 ### Without a browser: scripts, CI, and headless agents
@@ -504,9 +516,10 @@ access for scripts, CI, Claude Code, and Codex.
 ## What the plugin sends and runs
 
 - **One remote MCP server.** The plugin adds `https://api.factiq.com/mcp`
-  (see `.mcp.json`), which you sign in to with OAuth. Each tool call sends its
-  arguments (search terms, SQL statements, series IDs, tickers, regions) to
-  that server and returns FactIQ data. FactIQ records connector tool inputs
+  (see `.mcp.json`). You sign in to it with OAuth, or use the open tools without
+  an account ([tools and limits](https://www.factiq.com/docs/mcp#without-account)).
+  Each tool call sends its arguments (search terms, SQL statements, series IDs,
+  tickers, regions) to that server and returns FactIQ data. FactIQ records connector tool inputs
   and outputs for reliability and support, as described in the
   [privacy policy](https://www.factiq.com/privacy).
 - **One tool that sends a message.** `send_feedback` sends a short report,
@@ -523,7 +536,7 @@ access for scripts, CI, Claude Code, and Codex.
 
 ## Try it
 
-Once installed and authenticated, ask a question in plain English and end it
+Once installed and signed in, ask a question in plain English and end it
 with "use factiq":
 
 ```
