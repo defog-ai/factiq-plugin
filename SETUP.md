@@ -1,7 +1,9 @@
 # Connect FactIQ
 
-FactIQ uses the bundled `factiq` remote MCP server and FactIQ OAuth. The user
-completes sign-in in FactIQ's browser flow. Do not ask the user to paste a
+FactIQ uses the bundled `factiq` remote MCP server and FactIQ OAuth. In Claude
+Code and Codex, single series of official statistics can work before the
+sign-in; all other data needs a FactIQ account. The user completes sign-in in
+FactIQ's browser flow. Do not ask the user to paste a
 password or any other secret into the chat.
 
 In a headless environment (CI, a server, a scripted agent run) where no
