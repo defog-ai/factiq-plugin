@@ -518,8 +518,8 @@ access for scripts, CI, Claude Code, and Codex.
 - **One remote MCP server.** The plugin adds `https://api.factiq.com/mcp`
   (see `.mcp.json`). You sign in to it with OAuth, or use the open tools without
   an account ([tools and limits](https://www.factiq.com/docs/mcp#without-account)).
-  Each tool call sends its arguments (search terms, SQL statements, series IDs, tickers, regions) to
-  that server and returns FactIQ data. FactIQ records connector tool inputs
+  Each tool call sends its arguments (search terms, SQL statements, series IDs,
+  tickers, regions) to that server and returns FactIQ data. FactIQ records connector tool inputs
   and outputs for reliability and support, as described in the
   [privacy policy](https://www.factiq.com/privacy).
 - **One tool that sends a message.** `send_feedback` sends a short report,

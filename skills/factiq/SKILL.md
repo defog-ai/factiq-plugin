@@ -126,10 +126,10 @@ plugin (`.mcp.json`), authorized over OAuth.
 
 In Claude Code and Codex, `search_datasets`, `describe_dataset`,
 `search_series`, `get_series` and `get_data_catalog` can work for official
-statistics before the user signs in. The other tools need a FactIQ
-account. When a result says that a tool or its data needs a sign-in, answer what
-the open tools can answer, and tell the user what needs the sign-in and how to do
-it. If the FactIQ tools are missing or return an auth error, the user also needs
+statistics before the user signs in. The other tools need a FactIQ account. When
+a result says that a tool or its data needs a sign-in, answer what the open tools
+can answer, and tell the user what needs the sign-in and how to do it. If the
+FactIQ tools are missing or return an auth error, the user also needs
 to sign in:
 
 - **Claude Code**: run **`/mcp`**, pick **factiq**, and complete the sign-in.
