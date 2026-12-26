@@ -53,6 +53,15 @@ the entity, the metric, and the claim with numbers, self-contained:
 
 If the claim depends on a time window, keep the range in the title.
 
+## Rules for every chart
+
+- Plot at most eight series on one chart. For more, show the top seven and
+  "Other", or use `small_multiples`.
+- Put `null` in each period that a `coverage_note` lists in `missing_periods`.
+  Never interpolate it, and name the period in the caption.
+- Label a computed line (year-over-year, indexed, ratio) as computed and say how.
+- Give a standalone HTML chart a light and a dark mode with a toggle.
+
 ## Chart types
 
 | `type` | Use when |
