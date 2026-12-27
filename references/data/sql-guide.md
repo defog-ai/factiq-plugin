@@ -23,17 +23,19 @@ you actually need rather than pulling raw rows (see "Pivoting" and
   has `dimension_values` (next item), search labels there first.
 - **`dimension_values`** — `dataset_code`, `dimension_type`, `dimension_code`,
   `dimension_name`: one row for each different value of a dataset, with no
-  `series_id`. Only some large schemas have it. The `get_data_catalog` result
-  names them in `schemas_with_dimension_values`. Use the table only in a
-  schema on that list. In any other schema, or when the result has no such
-  field, search `dimensions`.
+  `series_id`. Only some large schemas have it. `fetch_statistics` with the
+  name of a schema (`ids=["census"]`) lists the tables of that schema. Use
+  `dimension_values` only when the list names it. In any other schema search
+  `dimensions`.
 - **`tabular_data`** — JSONB `row_data` per row, for `data_type = 'tabular'`
   series only.
 - **`compound_series`** — curated derived series with ids like
-  `COMPOUND::...`. Fetch them with the `get_series` tool, not raw SQL.
+  `COMPOUND::...`. Fetch them with `fetch_statistics`
+  (`ids=["bls:COMPOUND::..."]`), not raw SQL.
 
-The `get_data_catalog` tool returns the full DDL. The DDL does not include
-`dimension_values`.
+`search_statistics` finds series with the words of a question and gives their
+ids. `fetch_statistics` with the id of a dataset (`ids=["bls/cu"]`) gives its
+fields (`dimension_type`), its main series and a statement that finds others.
 
 ## Always-true conventions
 
@@ -81,8 +83,8 @@ Run these with `explore=true` so the server treats them as exploration.
 A search for a word in the labels of `dimensions` reads every row of that
 table. In a large schema it is slow and can reach the 30-second limit.
 `dimension_values` has one row for each different value, so the same search
-is fast. Use it in a schema that `get_data_catalog` lists under
-`schemas_with_dimension_values`.
+is fast. Use it in a schema whose list of tables (`fetch_statistics` with the
+name of the schema) names it.
 
 Find the values whose label has a word. Use a short stem of the word:
 
@@ -260,12 +262,12 @@ SELECT time, value, 100 * (value / LAG(value, 12) OVER (ORDER BY time) - 1) AS y
 FROM cpi WHERE time >= '2020-01-01' ORDER BY time
 ```
 
-For one series, `get_series` with `transform="yoy_pct"` (or `"yoy_diff"` for a
-rate) does the date-matched calculation on the server.
+For up to 10 series, `fetch_statistics` with `change="yoy_pct"` (or
+`"yoy_diff"` for a rate) does the date-matched calculation on the server.
 
-The result's `coverage_note` and `missing_periods` name the holes in the rows
-you received, and `run_sql` says so when the statement itself uses a fixed
-LAG/LEAD offset over time. Act on them: state the missing period(s) in the
+The `coverage_note` and `missing_periods` of a `run_sql` result name the holes in
+the rows you received, and the result says so when the statement itself uses a
+fixed LAG/LEAD offset over time. Act on them: state the missing period(s) in the
 answer, leave the month blank in a chart rather than interpolating, and label
 an aggregate that spans a hole as partial ("Q4 2025 average of two months").
 
@@ -306,8 +308,10 @@ The core guardrails:
 - For trade schemas other than Comext, filter with `dimensions` (`partner`,
   `flow`, `commodity`, `hs_level`) instead of parsing series IDs. Comext uses
   the indexed workflow below. The trade schemas that are not `census` have no
-  `dimension_values`. When `schemas_with_dimension_values` names `census`,
-  find a commodity code by its name there first.
+  `dimension_values`. In `census`, find a commodity code by its name there
+  first. `search_statistics` knows the common names of products too:
+  `query="semiconductors"` with a country in `places` gives the HS codes and the
+  totals.
 - Use exactly one HS level in an aggregation. HS-6 is the default for
   cross-country comparison; national 8/10-digit lines are finer detail and must
   not be summed with HS-6 rows.
@@ -711,18 +715,18 @@ computing changes across rows.
 ## Tabular data
 
 Series with `data_type = 'tabular'` store rows in `tabular_data.row_data`
-(JSONB), described by `series.tabular_columns`. The `get_series` tool handles
-them transparently (returns columns + results like a timeseries) — prefer it.
+(JSONB), described by `series.tabular_columns`. `fetch_statistics` returns
+them as a table with the names of their columns — prefer it.
 For direct SQL: `row_data->>'column_name'` extracts text; cast with `::numeric`
 for math.
 
 ## Efficiency
 
 - Most questions need 2–4 data calls. Batch independent fetches in one turn.
-- Don't re-fetch via `get_series` what a `run_sql` call already returned — both
-  are equally chartable.
-- Use `get_series` for 1–2 known ids; `run_sql` for 3+ series, joins,
-  aggregations.
+- Don't fetch again with `fetch_statistics` what a `run_sql` call already
+  returned — both are equally chartable.
+- Use `fetch_statistics` for up to 10 known ids; `run_sql` for more series,
+  joins, aggregations.
 - Results cap at 50 rows. If a fetch comes back `"truncated": true`, aggregate
   in SQL (`GROUP BY date_trunc(...)`, a SUM/AVG/rank) rather than trying to
   pull the rest — a chart needs the aggregated result anyway.

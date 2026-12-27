@@ -50,10 +50,10 @@ Relevant schemas/datasets (from the initial search): {hints}
 Constraints: every tool result is capped at 50 rows, so aggregate in SQL to
 the grain the finding needs; compute derived metrics (YoY, ratios, indices)
 yourself from the fetched values. Year-over-year is the same period one year
-earlier matched by date (get_series with transform="yoy_pct", or
+earlier matched by date (fetch_statistics with change="yoy_pct", or
 a SQL join on date_trunc('month', time)), never a 12-row offset or an
-exact-date comparison. Report any
-coverage_note / missing_periods from the tool results in your findings.
+exact-date comparison. Report in your findings each period without a figure:
+“–” in fetch_statistics, coverage_note / missing_periods in run_sql.
 
 Return your findings as a structured block:
 

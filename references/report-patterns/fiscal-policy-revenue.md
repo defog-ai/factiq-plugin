@@ -109,13 +109,12 @@ Use 3-5 sections for broad prompts:
 Use these as starting points, then inspect the returned datasets and dimensions:
 
 ```text
-search_datasets(query="Monthly Treasury Statement receipts tax non-tax")
-search_datasets(query="historical budget revenues tax receipts")
-search_datasets(query="IRS Statistics of Income income tax brackets")
-search_datasets(query="IRS corporate income tax size assets receipts")
-search_series(schema="treasury", terms=["receipts"])
-search_series(schema="cbo", terms=["rev"])
-search_series(schema="irs_soi", terms=["income", "tax"])
+search_statistics(query="federal receipts", sources=["treasury"])
+search_statistics(query="individual income tax receipts", sources=["treasury", "cbo"])
+search_statistics(query="customs duties", sources=["cbo"])
+search_statistics(query="income tax by size of income", sources=["irs_soi"])
+search_statistics(query="corporate income tax receipts", sources=["cbo"])
+search_statistics(sources=["treasury"])
 ```
 
 For SQL exploration, start broad:

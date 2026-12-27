@@ -46,9 +46,9 @@ starts the sign-in at once.
 
 ## Verify the connection
 
-Ask: **Use FactIQ to list the available data schemas.** A working connection
-calls `get_data_catalog` and returns the live FactIQ catalog. Do not use another
-data source for this check.
+Ask: **Use FactIQ to list its sources of official statistics.** A working
+connection calls `search_statistics` and returns the live list of FactIQ. Do not
+use another data source for this check.
 
 If authentication is stuck, sign in to [FactIQ](https://www.factiq.com) in the
 same browser and retry **Connect**. Setup instructions and current plan support

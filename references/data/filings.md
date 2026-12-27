@@ -134,7 +134,7 @@ reports and earnings releases.
 search(query="price swaps volume weighted average price", companies=["DVN"], sources=["filings"], section="part1_item1_notes", newest_first=true)
 ```
 
-- `report_type` takes a form (`10-K`, `10-Q`, `8-K`, `20-F`, `40-F`, `6-K`) or a
+- `document_type` takes a form (`10-K`, `10-Q`, `8-K`, `20-F`, `40-F`, `6-K`) or a
   type (`annual`, `quarterly`, `half_year`, `presentation`, `prospectus`).
 - `section` keeps one part of an SEC filing:
 
@@ -170,7 +170,7 @@ names them.
 
 - `sources=["risk_changes"]` gives what changed in the risk factors from one
   annual report to the next, and the changes that a quarterly report states.
-  `query` keeps a topic, and `report_type="10-K"` the annual reports. The first
+  `query` keeps a topic, and `document_type="10-K"` the annual reports. The first
   lines name the reports without an entry, and why. Such a report is not shown to
   be unchanged. For all risk factors of a 10-K use `section="item_1a"`.
 - `sources=["officers"]` gives the officers and directors in office, from the
@@ -183,11 +183,11 @@ names them.
 
 ## Indian investor presentations
 
-`report_type="presentation"` keeps the slides that companies listed in India
+`document_type="presentation"` keeps the slides that companies listed in India
 filed with their exchange:
 
 ```
-search(query="gross NPA ratio", companies=["CANBK.NS"], report_type="presentation")
+search(query="gross NPA ratio", companies=["CANBK.NS"], document_type="presentation")
 ```
 
 - The heading of each passage gives the page of the PDF. Cite the PDF and the
