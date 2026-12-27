@@ -349,7 +349,6 @@ OAuth). Every tool except `send_feedback` only reads data.
 | `get_geo_data` | Satellite indicators for a country, state, or map box |
 | `get_market_data` | Quotes, price history, profiles, FX, and commodities |
 | `search_news` | Recent business headlines with company tags |
-| `get_style_guides` | FactIQ's rules for charts, reports, SQL, and earnings notes |
 | `send_feedback` | Sends a short report to the FactIQ team when a result looks wrong |
 
 Want to contribute? The highest-leverage addition is a **domain playbook** that

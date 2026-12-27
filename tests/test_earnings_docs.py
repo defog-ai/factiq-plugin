@@ -104,15 +104,11 @@ class EarningsDocumentationContractTests(unittest.TestCase):
             if ".git" in path.parts:
                 continue
             text = " ".join(path.read_text(encoding="utf-8").split())
-            self.assertNotIn('get_style_guides(["earnings"])', text, path)
+            # The connector removed this tool in December 2026.
+            self.assertNotIn("get_style_guides", text, path)
             self.assertNotIn('Fetch `"earnings"`', text, path)
             self.assertNotIn("Fetch the `earnings` style guide", text, path)
             self.assertNotIn("mostly the latest call", text.lower(), path)
-        row = next(
-            line for line in TOOLS.splitlines() if line.startswith("| `get_style_guides`")
-        )
-        self.assertNotIn('`"earnings"`', row)
-        self.assertIn('do not pass `"all"`', row)
 
 
 if __name__ == "__main__":
