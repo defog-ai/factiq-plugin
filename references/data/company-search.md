@@ -88,8 +88,10 @@ search(publisher="Odd Lots", date_to="2019-12-31")
 - With a topic in `query`, the result has the best quotes and passages. Without
   one, it is the list of the newest documents, or the newest quotes of the person.
   Dates limit both.
-- `person` gives the interviews and official documents, and then the companies in
-  whose earnings calls the person speaks.
+- `person` gives the interviews and official documents in which the person speaks,
+  and then the companies in whose earnings calls the person speaks. With
+  `countries=["US"]` the official documents and the calls are those of the country.
+  A podcast, TV interview or conference talk has no country: all of the person stay.
 - `publisher` takes a part of the name or a short form: `Fed` is the board and the
   reserve banks, `State Department` is the US Department of State. Shows and
   channels are publishers too. An unknown name gives the stored ones.
@@ -99,7 +101,8 @@ search(publisher="Odd Lots", date_to="2019-12-31")
   `joint_statement`. A type that is not stored gives the stored ones.
 - `sources=["official"]` has only the documents of central banks and governments,
   and `countries=["IN"]` keeps those of a country.
-- `sources=["documents", "interviews"]` looks for the words of `query` in the
+- `sources=["documents", "interviews"]` lists the documents of a `person`, a
+  `publisher` or a `document_type`. It looks for the words of `query` in the
   names, publishers and speakers of the documents, not in their text.
 - A company is a filter here too: `companies=["NVDA"], publisher="CNBC"`.
 - Two notes can stand behind a quote: that it is a spoken translation, or that the
