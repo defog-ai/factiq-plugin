@@ -60,8 +60,9 @@ are relative to the plugin root, two directories above this file.
   query `screener.company_quarters`. See `references/data/sql-guide.md`.
 - **Official statistics and trade in goods** — `search_statistics` with what is
   measured in `query` and the countries in `places`. For trade add `partners`
-  and `flow`. Each line of the result has an id and the newest figures. Then
-  `fetch_statistics` with up to 10 ids gives the figures side by side by period.
+  and `flow`. Each line of the result has an id, the newest figures and the
+  publisher's page. Then `fetch_statistics` with up to 10 ids gives the figures
+  side by side by period.
   Use `run_sql` for joins, rankings and totals, and read
   `references/data/sql-guide.md` before you query trade data with it.
   `references/data/schemas.md` says what each source has.
