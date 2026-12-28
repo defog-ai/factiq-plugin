@@ -628,7 +628,7 @@ in [`references/data/schemas.md`](references/data/schemas.md).
 | India | MOSPI (CPI, WPI, IIP, GDP, labour force), RBI (banking, rates, forex, retail payments), DGCI&S trade by product and partner |
 | Japan, South Korea, Taiwan | Customs trade by product and partner |
 | European Union | Eurostat and ECB indicators, policy rates, greenhouse-gas emissions and the EU emissions-trading registry; Eurostat Comext monthly trade for all 27 member-state reporters, by CN8 product and partner country |
-| United Kingdom | ONS macro series, Bank of England rates and money, HMRC trade, road traffic, air-pollutant emissions and crop yields |
+| United Kingdom | ONS macro series, Bank of England rates and money, HMRC trade, air-pollutant emissions and crop yields |
 | Global | IMF (including the recent earlier releases of its forecasts, so a revision can be traced), World Bank, BIS policy rates and credit, WHO health indicators, Singapore SingStat and Ministry of Health, IMF PortWatch shipping |
 | Central banks | Speeches, testimony, statements, minutes, and press-conference transcripts from the Federal Reserve, the European Central Bank and national central banks, the Bank of England, the Bank of Japan, the Reserve Bank of India, the People's Bank of China, the Bank of Korea, the Hong Kong Monetary Authority, and Taiwan's central bank |
 | Satellite | Fire detections, NO₂, SO₂, CO, aerosol, vegetation index, rainfall, temperature, soil moisture, wind, humidity, nighttime lights, lake and reservoir water levels |

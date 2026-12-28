@@ -106,12 +106,6 @@ The `uk` schema holds six datasets (filter on `dataset_code`):
   (miscellaneous/confidential goods) follows a slightly different suppression
   convention before and after 2016; avoid trend claims that hinge on it
   around that boundary.
-- `dft_road_traffic` — Department for Transport road traffic for Great
-  Britain (England, Scotland, and Wales only — not Northern Ireland): annual
-  average daily flow per count point, total and by direction; sampled hourly
-  roadside counts; regional and local-authority vehicle miles. AADF is an
-  average flow at one road link — never sum it across count points; vehicle
-  totals overlap their component classes.
 - `defra_environment` — annual UK air pollutant emissions (from 1970) and
   cereal/oilseed yields by crop (tonnes per hectare, wheat from 1885).
 - `dbt_trade` — annual inward-investment results (FDI projects and jobs);
@@ -216,7 +210,7 @@ another dataset, or splitting day passes from night passes.
 - Trade-war / commodity-flow stories → `census` + `china_customs` +
   `india_trade` + `korea_trade` + the relevant `eu_comext_<iso2>` schemas cover
   the same flows from each country's own records when those reporters are in scope
-- UK anything → `uk` (macro, rates, trade, environment, road traffic in one schema)
+- UK anything → `uk` (macro, rates, trade, environment in one schema)
 - Cross-country comparisons → `imf` / `worldbank`
 - How an IMF forecast has been revised between releases → the `*_vintages`
   datasets in `imf` (see "IMF past releases" above)
