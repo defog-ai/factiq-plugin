@@ -43,7 +43,7 @@ Three output modes:
 - A `census` query cannot join either table in one statement (the server
   refuses it). Use three `run_sql` calls in this order: read the partner code,
   run the census ranking with it, then read the names of the codes it returned.
-- For year-on-year growth use `get_series` with `transform="yoy_pct"` (or
+- For year-on-year growth use `fetch_statistics` with `change="yoy_pct"` (or
   `"yoy_diff"` for a rate).
 
 ## Orchestration workflow
@@ -59,26 +59,23 @@ Three output modes:
    context. Skip the interview for direct answers, narrow quick charts, or when
    the user already gave clear scope, audience, and detail level. If the user
    does not answer, proceed with the defaults in the interview guide.
-1. **Choose the source.** Go directly to company, market or media tools
-   for those searches. Use `get_data_catalog` only for a schema index or
-   table definitions. Skip schemas under `schemas_without_data`.
-2. **Find datasets, then drill in.** Call `search_datasets` to rank datasets
-   across all schemas by keyword — the primary discovery step. The ranking
-   reads dataset titles and topics. Also read `series_title_matches`: a
-   dataset with a general title (for example a producer price index) can
-   hold the series you need, such as deep sea freight or eggs. For a traded
-   product, `trade_products` gives the HS codes and the customs datasets to
-   read. `other_tools` names the tool to use when the data is not in a
-   dataset, such as market prices or satellite rainfall. Survey every
-   schema that could be relevant before committing: for India check both
-   `mospi` and `rbi`; for the US check `bls`, `bea`, `census`; energy means
-   `eia`. Once a dataset looks right, `describe_dataset` for its dimensions and
-   example series, then find the exact series with `search_series` (substring —
-   prefer short stems like `rare`, not `rare earth`) or exploration SQL
-   (`run_sql` with `explore=true`) on the `series` and `dimensions` tables.
-   In a schema that `get_data_catalog` lists under
-   `schemas_with_dimension_values`, search dimension labels by a word in its
-   `dimension_values` table first (see `references/data/sql-guide.md`).
+1. **Choose the source.** Use `search` for companies and for what people,
+   central banks and governments said, `get_market_data` for prices, and
+   `search_statistics` for official statistics and trade. None of them needs a
+   list of sources first.
+2. **Find the series, then drill in.** Call `search_statistics` with what is
+   measured in `query` and the countries in `places` — the primary discovery
+   step. It reads the series of all publishers at the same time. For a traded
+   product give its name or HS code, with `partners` and `flow`. Read the title,
+   the unit and the source of each line before you choose: the same measure can
+   come from a national office and from the IMF. To see more of one publisher,
+   search again with `sources` (for India `mospi` and `rbi`; for the US `bls`,
+   `bea`, `census`; for energy `eia`). `fetch_statistics` with the id of a
+   dataset (`ids=["bls/cu"]`) gives its method, its breaks, its fields and a
+   statement for `run_sql`. When the search does not have the exact series, use
+   exploration SQL (`run_sql` with `explore=true`) on the `series` and
+   `dimensions` tables, or on `dimension_values` in the schemas that have it
+   (see `references/data/sql-guide.md`).
    For multi-source stories, actually fetch data from 2+ schemas.
    Satellite-derived series live in two schemas: `portwatch` (daily shipping —
    chokepoints, ports, country trade estimates) and `satellite` (nighttime
@@ -97,7 +94,9 @@ Three output modes:
 
    Eurostat Comext is the exception: country schemas contain millions of
    series, so do not explore their `series` or `dimensions` tables by text or
-   dimension value. Read the **Eurostat Comext country schemas** section in
+   dimension value. For the trade of an EU country in one product use
+   `search_statistics`, as for every other country. For rankings and other SQL
+   read the **Eurostat Comext country schemas** section in
    `references/data/sql-guide.md`; it uses the small product lookup table and
    exact indexed series IDs.
 
@@ -130,8 +129,8 @@ Three output modes:
    **Subagent orchestration** below.
 
 3. **Fetch in batches.** Once you know which series you need, issue the fetch
-   calls together (multiple tool calls in one turn). Use `get_series` for 1–2
-   known ids; `run_sql` with a CASE-WHEN pivot for 3+ series or joins. Keep
+   calls together (multiple tool calls in one turn). Use `fetch_statistics` for up
+   to 10 known ids; `run_sql` with a CASE-WHEN pivot for more, or for joins. Keep
    results inside the 50-row cap — aggregate in SQL to the granularity a chart
    actually needs. For report tables, pick row granularity to fit the window
    (see the granularity note in `references/output/report-spec.md`). When the
@@ -139,28 +138,28 @@ Three output modes:
    2020, by segment and by country"), fetch every one of them: when one
    result cannot hold all the rows, make more calls (one company or one
    range of years in each call).
-4. **Compute deterministically.** For year-on-year growth use `get_series`
-   with `transform="yoy_pct"` (or `"yoy_diff"` for a rate). Never inspect Claude/Codex
+4. **Compute deterministically.** For year-on-year growth use `fetch_statistics`
+   with `change="yoy_pct"` (or `"yoy_diff"` for a rate). Never inspect Claude/Codex
    transcripts or session directories to recover tool results. For other
    metrics such as per-capita values or custom ratios, write a small local
    Python calculation on the fetched values. There is no server-side code
    interpreter in this loop.
    Year-over-year is the same period one year earlier, **matched by date**,
-   never by row position: for one series use `get_series` with
-   `transform="yoy_pct"` (or `"yoy_diff"` for a rate); in SQL join on the calendar month
+   never by row position: for known series use `fetch_statistics` with
+   `change="yoy_pct"` (or `"yoy_diff"` for a rate); in SQL join on the calendar month
    (`date_trunc('month', prior.time) = date_trunc('month', cur.time) - interval '1 year'`
    — the stored day of the month varies by source, so never compare exact
    dates), never `LAG(value, 12)` (see the trap in
-   `references/data/sql-guide.md`). When a tool result carries a
-   `coverage_note`, the rows skip the periods in `missing_periods`: name them
-   in the answer, do not interpolate, and label any aggregate that spans them
-   as partial ("Q4 2025 average of two months").
+   `references/data/sql-guide.md`). A period without a figure stands as “–” in
+   `fetch_statistics`. In `run_sql` a `coverage_note` lists it under
+   `missing_periods`. Name these periods in the answer, do not interpolate, and
+   label any aggregate that spans them as partial ("Q4 2025 average of two
+   months").
    **Round once, at the precision you report.** Keep full precision through
    every step (no `ROUND` in SQL that you round
    again later) and round only the final figure you write. Example: an index
    ratio of 4.249% rounds once to 4.2%; rounding it first to 4.25 and then to
-   4.3% gives a wrong figure. `transform="yoy_pct"` returns 4 decimal places,
-   which is safe to round once more. **When the publisher states a rate**
+   4.3% gives a wrong figure. **When the publisher states a rate**
    (for example a statistics office's published inflation or unemployment
    rate), report that published figure. When you compute it yourself, use the
    published index levels and round once at the publisher's precision.
@@ -170,7 +169,7 @@ Three output modes:
    `search_news` — each business article carries keywords, a geography, and a
    one-sentence investor angle, plus the tickers it names; chase a company
    story with `get_market_data` or `search`, and a macro
-   story with `search_series`/`run_sql`.
+   story with `search_statistics`/`run_sql`.
 
    Three kinds of fact go out of date quickly, or are often reported wrongly
    in other sources. Take each one from the source named here:
@@ -248,9 +247,9 @@ Three output modes:
 
 **`references/data/`** — the data layer:
 
-- `schemas.md` — what lives in each schema. The `get_data_catalog` tool is the
-  live, authoritative version; `search_datasets` / `describe_dataset` drill
-  into individual datasets on demand.
+- `schemas.md` — what lives in each schema. `search_statistics` without `query`
+  gives the live, authoritative list, and `fetch_statistics` the description of
+  one dataset.
 - `sql-guide.md` — table structure, query idioms, pitfalls (frequency
   literals, national vs sub-national, pivots, tabular data).
 - `satellite.md` — the `get_geo_data` satellite tool: datasets and their

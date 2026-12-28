@@ -57,7 +57,8 @@ If the claim depends on a time window, keep the range in the title.
 
 - Plot at most eight series on one chart. For more, show the top seven and
   "Other", or use `small_multiples`.
-- Put `null` in each period that a `coverage_note` lists in `missing_periods`.
+- Put `null` in each period without a figure: “–” in `fetch_statistics`, or
+  listed in `missing_periods` by the `coverage_note` of `run_sql`.
   Never interpolate it, and name the period in the caption.
 - Label a computed line (year-over-year, indexed, ratio) as computed and say how.
 - Give a standalone HTML chart a light and a dark mode with a toggle.
@@ -122,8 +123,9 @@ Rules:
 - `data`: array of flat objects, `string | number | null` values. Use `null`
   for gaps, don't drop rows.
 - `sources[]`: `{name, program, url, type}` where `type` is
-  `database | web | derived`. Pull `name`/`program` from the
-  `constituent_series` metadata the `run_sql` / `get_series` responses include.
+  `database | web | derived`. Take `name`/`program` from the title and the
+  source line of each series in `fetch_statistics`, or from the
+  `constituent_series` of a `run_sql` result.
   Use `derived` for computed metrics (YoY, indexed, ratios).
 - `annotations[]`: `{date: "2020-04-01", text: "..."}` — use sparingly to
   mark events the narrative references.
@@ -158,8 +160,8 @@ single `output` node:
     {
       "id": "calc", "type": "series", "inputs": [],
       "title": "YoY change, 2022–2025",
-      "summary": "get_series with transform=\"yoy_diff\": same month one year earlier, matched by date, never a 12-row shift; 2022–2025 keeps each call inside the 50-point limit",
-      "detail": "", "code": "get_series(schema=\"bls\", series_id=\"LNS14000000\", from_year=2022, to_year=2025, transform=\"yoy_diff\")\nget_series(schema=\"bls\", series_id=\"LNS13327709\", from_year=2022, to_year=2025, transform=\"yoy_diff\")", "code_language": "text",
+      "summary": "fetch_statistics with change=\"yoy_diff\": same month one year earlier, matched by date, never a 12-row shift; 2022–2025 keeps the call inside one page of 50 periods",
+      "detail": "", "code": "fetch_statistics(ids=[\"bls:LNS14000000\", \"bls:LNS13327709\"], date_from=\"2022\", date_to=\"2025\", change=\"yoy_diff\")", "code_language": "text",
       "series_refs": [
         { "schema_name": "bls", "series_id": "LNS14000000", "title": "Unemployment Rate (U-3)" },
         { "schema_name": "bls", "series_id": "LNS13327709", "title": "Total unemployed plus marginally attached (U-6)" }
@@ -202,10 +204,10 @@ Two rules the panel depends on:
 ## Workflow
 
 1. Fetch the data with the MCP tools — `run_sql` (a CASE-WHEN pivot for
-   several series) or `get_series` (one series). Results cap at 50 rows, so
-   aggregate to chart granularity in SQL (`GROUP BY date_trunc(...)`) or window
-   a series with `from_year` / `to_year`; a line chart wants a few hundred
-   points at most.
+   several series) or `fetch_statistics` (up to 10 series side by side). Results
+   cap at 50 rows, so aggregate to chart granularity in SQL
+   (`GROUP BY date_trunc(...)`) or take the periods in parts with `date_from`,
+   `date_to` and `offset`; a line chart wants a few hundred points at most.
 2. Build the wide-format `data` array from the fetched values — compute any
    derived metrics (YoY, indexing, ratios) yourself, and assemble the full spec
    object (in context, or write it to a file with the Write tool / a small local

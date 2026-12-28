@@ -12,7 +12,17 @@ CALLS = (DATA / "calls.md").read_text(encoding="utf-8")
 TOOLS = (DATA / "tools.md").read_text(encoding="utf-8")
 SKILL = (ROOT / "skills/factiq/SKILL.md").read_text(encoding="utf-8")
 README = (ROOT / "README.md").read_text(encoding="utf-8")
-OLDER_TOOLS = ("search_company_filings", "search_earnings_transcripts")
+OLDER_TOOLS = (
+    "search_company_filings",
+    "search_earnings_transcripts",
+    "search_media_appearances",
+    "get_data_catalog",
+    "search_datasets",
+    "search_series",
+    "describe_dataset",
+    "get_series",
+)
+TOOL_NAMES = ("search", "fetch", "search_statistics", "fetch_statistics")
 SOURCES = (
     "figures",
     "filings",
@@ -45,19 +55,22 @@ def parameters(name):
 
 
 class CompanyDocumentationTests(unittest.TestCase):
-    def test_the_two_older_tools_stand_in_one_place(self):
-        # A client with an old tool list has them and not `search`. The start of
-        # the guide says what to do then. No other text sends a client to them.
+    def test_the_older_tools_stand_in_one_place(self):
+        # A client with an old tool list has them and not the new ones. One table
+        # says what to do then. No other text sends a client to them.
         for tool in OLDER_TOOLS:
             found = [
                 (name, text.count(tool)) for name, text in plugin_texts() if tool in text
             ]
-            self.assertEqual(found, [("references/data/company-search.md", 1)], tool)
-        start = GUIDE.split("## One question, one call", 1)[0]
+            self.assertEqual(found, [("references/data/tools.md", 1)], tool)
+        table = TOOLS.split("## Older tool names", 1)[1]
         for tool in OLDER_TOOLS:
-            self.assertIn(tool, start)
-        self.assertIn("calls to them still work", " ".join(start.split()))
-        self.assertIn("When `search` is not", SKILL)
+            row = next(line for line in table.splitlines() if tool in line)
+            older, now = row.strip("| ").split(" | ")
+            self.assertIn(f"`{tool}`", older)
+            self.assertTrue(any(f"`{name}`" in now for name in TOOL_NAMES), row)
+        self.assertIn("calls to them still work", " ".join(table.split()))
+        self.assertIn("see **Older tool names** there", SKILL)
 
     def test_all_sources_are_described(self):
         for source in SOURCES:
@@ -75,26 +88,39 @@ class CompanyDocumentationTests(unittest.TestCase):
             [
                 "query", "companies", "figures", "sources", "as_of", "date_from",
                 "date_to", "fiscal_period", "calendar_period", "list_companies",
-                "must_have", "metric_class", "concept_id", "report_type", "section",
-                "claim_family", "person", "institution", "newest_first",
+                "must_have", "metric_class", "concept_id", "document_type", "section",
+                "claim_family", "person", "publisher", "newest_first",
                 "min_revenue_usd", "min_market_cap_usd", "countries", "limit", "offset",
                 "max_characters",
             ],
         )
         self.assertEqual(parameters("fetch"), ["id", "max_characters"])
+        self.assertEqual(
+            parameters("search_statistics"),
+            ["query", "places", "sources", "partners", "flow", "limit"],
+        )
+        self.assertEqual(
+            parameters("fetch_statistics"),
+            ["ids", "date_from", "date_to", "change", "offset"],
+        )
 
     def test_each_example_uses_real_parameters_and_sources(self):
-        known = {name: set(parameters(name)) for name in ("search", "fetch")}
-        calls = 0
+        known = {name: set(parameters(name)) for name in TOOL_NAMES}
+        call = rf"(?<!\w)({'|'.join(TOOL_NAMES)})\(([^()]*)\)"
+        calls = dict.fromkeys(TOOL_NAMES, 0)
         for name, text in plugin_texts():
-            for tool, arguments in re.findall(r"(?<!\w)(search|fetch)\(([^()]*)\)", text):
-                calls += 1
+            for tool, arguments in re.findall(call, text):
+                calls[tool] += 1
                 used = set(re.findall(r"(\w+)=", re.sub(r'"[^"]*"', '""', arguments)))
                 self.assertLessEqual(used, known[tool], f"{name}: {tool}({arguments})")
-            for value in re.findall(r"sources=\[([^\]]*)\]", text):
-                asked = {source.strip().strip('"') for source in value.split(",")}
-                self.assertLessEqual(asked, set(SOURCES), f"{name}: sources=[{value}]")
-        self.assertGreater(calls, 10)
+                if tool != "search":
+                    continue
+                for value in re.findall(r"sources=\[([^\]]*)\]", arguments):
+                    asked = {source.strip().strip('"') for source in value.split(",")}
+                    self.assertLessEqual(asked, set(SOURCES), f"{name}: sources=[{value}]")
+        self.assertGreater(calls["search"], 10)
+        self.assertGreater(calls["search_statistics"], 10)
+        self.assertGreater(calls["fetch_statistics"], 3)
 
     def test_the_guide_says_how_to_read_and_open_a_result(self):
         text = " ".join(GUIDE.split())
@@ -117,9 +143,9 @@ class CompanyDocumentationTests(unittest.TestCase):
         self.assertIn("Do not put the value of today in its place", text)
         self.assertIn("Say in the answer that the value is computed", text)
 
-    def test_the_readme_lists_the_two_tools(self):
-        self.assertIn("| `search` |", README)
-        self.assertIn("| `fetch` |", README)
+    def test_the_readme_lists_the_tools(self):
+        for tool in TOOL_NAMES:
+            self.assertIn(f"| `{tool}` |", README)
 
     def test_both_plugin_files_have_the_same_version(self):
         versions = {

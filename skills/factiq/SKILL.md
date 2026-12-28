@@ -21,9 +21,9 @@ description: >
 # FactIQ Data Tools
 
 Use FactIQ MCP tools to fetch data. Calculate the answer and cite the
-evidence. Start with the tool that answers the question.
-**Skip `get_data_catalog` for a named company.** Use the catalog only
-when you need a list of sources or the shared table definitions.
+evidence. Start with the tool that answers the question: `search` for what
+companies reported and what people and governments said, `search_statistics`
+for official numbers. No list of sources is needed before them.
 
 ## Choose the tool
 
@@ -34,13 +34,12 @@ are relative to the plugin root, two directories above this file.
   companies in `companies` reads their figures, filings, calls and interviews.
   `fetch` opens a document by the id in a result. Without a company, `search`
   lists the companies whose texts hold the words. The parameter for each kind
-  of question is in `references/data/company-search.md`. When `search` is not
-  in your tool list, the start of that file says what to use.
+  of question is in `references/data/company-search.md`.
 - **Reported figures** — `search` with `figures=["revenue"]`, and
   `fiscal_period` or `calendar_period` for the periods. A value with `*` was
   computed by FactIQ. Use `metric_class="guidance"` for the targets of the
   company. For exact wording use `sources=["filings"]` with a query. For Indian
-  investor slides set `report_type="presentation"`, and check scale, unit and
+  investor slides set `document_type="presentation"`, and check scale, unit and
   PDF page. For changes in risk factors use `sources=["risk_changes"]`, and for
   the people in office `sources=["officers"]`. See `references/data/filings.md`
   for markets, periods, guidance and sources.
@@ -51,20 +50,25 @@ are relative to the plugin root, two directories above this file.
   list the companies that said something, use `must_have` and no company, and
   `min_revenue_usd` for large companies only or `countries` for some countries.
   For details see `references/data/calls.md`.
-- **Interviews, podcasts, government and central bank documents** —
-  `search_media_appearances`. See `references/data/media.md`.
-  Use `search_news` for recent news.
+- **Interviews, podcasts, central banks and governments** — `search` without a
+  company. Put one to three key words in `query`, and the rest in `person`,
+  `publisher`, `document_type` and `countries`. `fetch` reads the whole text.
+  See `references/data/media.md`. Use `search_news` for recent news.
 - **Prices and profiles** — `get_market_data` (`asset`, `data_type?`, `frequency?`, `limit?`, `offset?`).
   Use `data_type="price_history"` for historical prices. For the **company screener**
   query `screener.companies` with `run_sql`; for single quarters of all companies
   query `screener.company_quarters`. See `references/data/sql-guide.md`.
-- **Official statistics** — `search_datasets` across sources, then
-  `describe_dataset` or `search_series`. Search short stems and synonyms.
-  Skip `schemas_without_data`. Use `get_series` for one series or
-  `run_sql` for joins and aggregates. See `references/data/sql-guide.md`
-  before querying trade data and `references/data/schemas.md` for coverage.
+- **Official statistics and trade in goods** — `search_statistics` with what is
+  measured in `query` and the countries in `places`. For trade add `partners`
+  and `flow`. Each line of the result has an id, the newest figures and the
+  publisher's page. Then `fetch_statistics` with up to 10 ids gives the figures
+  side by side by period.
+  Use `run_sql` for joins, rankings and totals, and read
+  `references/data/sql-guide.md` before you query trade data with it.
+  `references/data/schemas.md` says what each source has.
 - **Satellite data** — `get_geo_data`. See `references/data/satellite.md`.
-- **Other parameters, errors and access** — `references/data/tools.md`.
+- **Other parameters, errors and access** — `references/data/tools.md`. When a
+  tool named here is not in your tool list, see **Older tool names** there.
 
 ## Check the evidence
 
@@ -72,9 +76,10 @@ are relative to the plugin root, two directories above this file.
   fiscal quarters or the calendar quarter has not ended. Give the dates
   of fiscal periods. For what was known on a day use `as_of` in `search`. The
   result says how many documents and values it leaves out.
-- Match periods by calendar date. Use `get_series` with
-  `transform="yoy_pct"` for growth or `"yoy_diff"` for a rate.
-  Never compare by row position. Name missing periods in `coverage_note`.
+- Match periods by calendar date. Use `fetch_statistics` with
+  `change="yoy_pct"` for growth or `"yoy_diff"` for a rate.
+  Never compare by row position. Name the missing periods: they stand as “–” in
+  `fetch_statistics` and in the `coverage_note` of `run_sql`.
 - Most results hold up to 50 rows. Market prices can return 500.
   Use `compact=true` for long price histories.
   Aggregate in SQL or narrow the dates for long series. For paged data
@@ -83,10 +88,10 @@ are relative to the plugin root, two directories above this file.
   State any gaps. A `search` result says how many more statements, passages or
   figures are stored. Do not count its first page as all matches.
 - Of a `search` result quote only the words in quotation marks of a statement,
-  or the text of a document. Of `search_media_appearances` quote
-  `verbatim_quote`. Preserve `[…]` and identify the speaker. An analyst's premise and a
-  refusal to confirm it give no management guidance. Keep reported
-  figures, guidance and spoken estimates separate.
+  or the text of a document. Preserve `[…]` and identify the speaker. Say when a
+  quote is a spoken translation, or the report of a government on what was said.
+  An analyst's premise and a refusal to confirm it give no management guidance.
+  Keep reported figures, guidance and spoken estimates separate.
 - Cite the exact returned source beside each claim. Use the name of the source
   as Markdown link text and the supplied URL. The number in brackets after a
   figure is the number of its source in the list at the end of the result. If
@@ -126,13 +131,12 @@ intentional capability boundary.
 One connection covers everything: the FactIQ **MCP server** bundled with this
 plugin (`.mcp.json`), authorized over OAuth.
 
-In Claude Code and Codex, `search_datasets`, `describe_dataset`,
-`search_series`, `get_series` and `get_data_catalog` can work for official
-statistics before the user signs in. The other tools need a FactIQ account. When
-a result says that a tool or its data needs a sign-in, answer what the open tools
-can answer, and tell the user what needs the sign-in and how to do it. If the
-FactIQ tools are missing or return an auth error, the user also needs
-to sign in:
+In Claude Code and Codex, `search_statistics` and `fetch_statistics` can work
+for official statistics before the user signs in. The other tools need a FactIQ
+account. When a result says that a tool or its data needs a sign-in, answer what
+the open tools can answer, and tell the user what needs the sign-in and how to
+do it. If the FactIQ tools are missing or return an auth error, the user also
+needs to sign in:
 
 - **Claude Code**: run **`/mcp`**, pick **factiq**, and complete the sign-in.
 - **Codex**: run **`codex mcp login factiq`** and complete the sign-in.

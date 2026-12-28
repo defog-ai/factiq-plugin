@@ -1,10 +1,12 @@
 import json
+import re
 import unittest
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
 MEDIA = (ROOT / "references/data/media.md").read_text(encoding="utf-8")
+GUIDE = (ROOT / "references/data/company-search.md").read_text(encoding="utf-8")
 PLAYBOOK = (
     ROOT / "references/report-patterns/media-intelligence.md"
 ).read_text(encoding="utf-8")
@@ -12,6 +14,7 @@ PATTERN_INDEX = (
     ROOT / "references/report-patterns/README.md"
 ).read_text(encoding="utf-8")
 SCHEMAS = (ROOT / "references/data/schemas.md").read_text(encoding="utf-8")
+SKILL = (ROOT / "skills/factiq/SKILL.md").read_text(encoding="utf-8")
 README = (ROOT / "README.md").read_text(encoding="utf-8")
 CLAUDE_MANIFEST = json.loads(
     (ROOT / ".claude-plugin/plugin.json").read_text(encoding="utf-8")
@@ -22,148 +25,117 @@ CLAUDE_MARKETPLACE = json.loads(
 CODEX_MANIFEST = json.loads(
     (ROOT / ".codex-plugin/plugin.json").read_text(encoding="utf-8")
 )
-
-SKILL_MEDIA = next(line for line in MEDIA.splitlines() if line.startswith("| `search_media_appearances`"))
-SKILL_MEDIA_REFERENCE = MEDIA.split("#### Media target/filter quick reference", 1)[1]
 SCHEMAS_MEDIA = next(
-    line for line in SCHEMAS.splitlines() if "search_media_appearances" in line
+    line
+    for line in SCHEMAS.splitlines()
+    if line.startswith("| *(not a SQL schema)* | Podcasts")
 )
-PLAYBOOK_NORMALIZED = " ".join(PLAYBOOK.split())
+TYPES = (
+    "podcast",
+    "tv_interview",
+    "conference",
+    "interview",
+    "speech",
+    "statement",
+    "minutes",
+    "press_conference",
+    "testimony",
+    "hearing",
+    "readout",
+    "press_briefing",
+    "joint_statement",
+)
 
 
-class MediaDocumentationContractTests(unittest.TestCase):
-    """Protect the deterministic media contract from semantic drift."""
+def one_line(text):
+    return " ".join(text.split())
 
-    def test_skill_entry_names_every_live_parameter_and_target(self):
-        for parameter in (
-            "query",
-            "search_target",
-            "company_filter",
-            "person",
-            "sort",
-            "appearance_type",
-            "claim_family",
-            "date_from",
-            "date_to",
-            "detail",
-            "limit",
-            "appearance_id",
+
+class StatementDocumentationTests(unittest.TestCase):
+    """What people, central banks and governments said is in `search` and `fetch`."""
+
+    def test_the_skill_sends_these_questions_to_search(self):
+        entry = one_line(
+            SKILL.split("- **Interviews, podcasts, central banks and governments**", 1)[1]
+            .split("\n- **", 1)[0]
+        )
+        for expected in (
+            "`search` without a company",
+            "`person`",
+            "`publisher`",
+            "`document_type`",
+            "`countries`",
+            "`fetch` reads the whole text",
+            "references/data/media.md",
         ):
-            self.assertIn(f"`{parameter}", SKILL_MEDIA)
+            self.assertIn(expected, entry)
 
-        for target in (
-            "search",
-            "claims",
-            "passages",
-            "pressure_points",
-            "appearances",
-            "coverage",
+    def test_the_guide_names_each_type_of_document(self):
+        types = GUIDE.split("- `document_type` is", 1)[1].split("\n- ", 1)[0]
+        for value in TYPES:
+            self.assertIn(f"`{value}`", types)
+        for text in (MEDIA, PLAYBOOK):
+            used = set(re.findall(r'document_type="(\w+)"', text))
+            self.assertTrue(used)
+            self.assertLessEqual(used, set(TYPES))
+
+    def test_the_guide_says_what_is_stored(self):
+        stored = one_line(MEDIA.split("## What is stored", 1)[1].split("\n## ", 1)[0])
+        for expected in (
+            "Podcasts, TV interviews and conference talks",
+            "Central banks and monetary authorities",
+            "Heads of government and foreign ministries",
+            "Compilation of Presidential Documents",
         ):
-            self.assertIn(f"`{target}`", SKILL_MEDIA)
-        self.assertIn("`transcript`", SKILL_MEDIA)
-        self.assertIn('search_target="transcript"', PLAYBOOK)
-        for retired_alias in ("`all`", "`videos`", "`companies`"):
-            self.assertNotIn(retired_alias, SKILL_MEDIA)
+            self.assertIn(expected, stored)
 
-    def test_retrieval_is_deterministic_strict_then_loose(self):
-        for text in (SKILL_MEDIA, PLAYBOOK, SCHEMAS_MEDIA):
-            normalized = " ".join(text.casefold().split())
-            self.assertIn("deterministic", normalized)
-            self.assertIn("strict", normalized)
-            self.assertIn("loose", normalized)
-            self.assertIn("not matched by similar spelling", normalized)
-            self.assertNotIn("trigram", normalized)
-            self.assertIn("no serving-time model", normalized)
-
-        all_media_docs = "\n".join((SKILL_MEDIA, PLAYBOOK, SCHEMAS_MEDIA, README))
-        for stale_claim in (
-            "question-driven, not keyword-driven",
-            "search agent on FactIQ's side",
-            "10–30 s",
-            "search compute",
-            "off-script",
-            "newest-first",
-            "9,000+ videos",
-            "900+ listed companies",
+    def test_only_the_words_of_the_speaker_are_quoted(self):
+        quote = one_line(MEDIA.split("## Quote", 1)[1].split("\n## ", 1)[0])
+        for expected in (
+            "Quote only the words in “ ” and the text of documents",
+            "never put it in quotation marks",
+            "a spoken translation",
+            "reports what the speaker said",
+            "`Questioner` is a journalist",
+            "`event date`",
+            "\"They never said it\" is not",
         ):
-            self.assertNotIn(stale_claim.casefold(), all_media_docs.casefold())
+            self.assertIn(expected, quote)
+        self.assertIn("Quote only the words in quotation marks", one_line(SCHEMAS_MEDIA))
+        self.assertIn("speech recognition", one_line(MEDIA))
 
-    def test_sort_dates_filters_and_result_shapes_are_explicit(self):
-        for exact in (
-            'sort="relevance"',
-            'sort="newest"',
-            "publication/upload date",
-            "case-insensitive",
-            "comma-separated",
-            "claim-only fields remain null",
-            "company-level structured corpus",
-            "timestamped YouTube URL",
-        ):
-            self.assertIn(exact.casefold(), SKILL_MEDIA.casefold())
-
-        for result_term in (
-            "result_kind",
-            "canonical_paraphrase",
-            "matching-claim count",
-            "date/channel inventory",
-            "attribution",
-            "relevance",
-        ):
-            self.assertIn(result_term, SKILL_MEDIA)
-
-        self.assertIn('incompatible with `search_target="passages"`', PLAYBOOK)
-        self.assertIn("does not change catalog rows", PLAYBOOK)
-        self.assertIn("does not expose source text", PLAYBOOK_NORMALIZED)
-        self.assertNotIn("channel count", PLAYBOOK.casefold())
-
-    def test_empty_query_and_row_cap_are_target_specific(self):
-        for target in (
-            "search",
-            "claims",
-            "passages",
-            "pressure_points",
-            "appearances",
-            "coverage",
-        ):
-            self.assertRegex(
-                SKILL_MEDIA_REFERENCE,
-                rf"\| `{target}` \|.*(?:Empty query|inventory)",
-            )
-        self.assertIn("If a result says `has_more`", SKILL_MEDIA_REFERENCE)
-        self.assertIn("`pages_stop_at`", SKILL_MEDIA_REFERENCE)
-        self.assertIn(
-            "The one `transcripts` table that `run_sql` reads is "
+    def test_a_count_is_made_with_sql_and_not_from_a_result(self):
+        count = one_line(MEDIA.split("## Count", 1)[1])
+        for expected in (
+            "a choice of the best texts, not a count",
             "`transcripts.appearance_claims`",
-            " ".join(SKILL_MEDIA_REFERENCE.split()),
-        )
-        self.assertNotIn("aggregate or compute in SQL", SKILL_MEDIA_REFERENCE)
+            "translation_of IS NULL",
+            "when the plan of the account includes it",
+        ):
+            self.assertIn(expected, count)
+        self.assertIn("`transcripts.appearance_claims`", SCHEMAS_MEDIA)
 
-    def test_evidence_and_workflows_prevent_false_quotes(self):
-        self.assertIn(
-            "`canonical_paraphrase` must stay outside quotation marks",
-            SKILL_MEDIA_REFERENCE,
-        )
-        self.assertIn("not a transcript quotation", PLAYBOOK_NORMALIZED)
-        self.assertIn("independently verify", PLAYBOOK)
+    def test_the_playbook_has_the_five_workflows(self):
         for heading in (
-            "### 1. Coverage and date-window selection",
-            "### 2. Broad theme sweep and drill-down",
-            "### 3. Person or company timeline",
-            "### 4. Cross-company theme comparison",
-            "### 5. Media versus earnings",
+            "### 1. What is held, and for which dates",
+            "### 2. A theme across speakers",
+            "### 3. The timeline of a person or an institution",
+            "### 4. A comparison of companies or governments",
+            "### 5. Statements beside earnings calls",
         ):
             self.assertIn(heading, PLAYBOOK)
-        for term in (
-            "verbatim_quote",
+        text = one_line(PLAYBOOK)
+        for expected in (
             "publication date is not automatically an earnings-call period",
             "venue, audience, question, and date",
-            "tone shift",
+            "change of tone",
+            "references/data/media.md",
         ):
-            self.assertIn(term, PLAYBOOK)
+            self.assertIn(expected, text)
 
     def test_all_plugin_surfaces_advertise_media(self):
         self.assertIn("media-intelligence.md", PATTERN_INDEX)
-        self.assertIn("search_media_appearances", README)
+        self.assertIn("references/data/media.md", README)
         self.assertIn("media appearances", README.casefold())
         self.assertIn("media appearances", CLAUDE_MANIFEST["description"].casefold())
         self.assertIn(

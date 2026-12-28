@@ -90,8 +90,8 @@ unchanged, you did not do the method — you decorated the thesis.
 | **Fiscal policy / revenue** — tax vs non-tax receipts, revenue by bracket or firm size, promise-vs-outcome | Receipts are up/down; the policy worked/failed | Inflation did the taxing (bracket creep, nominal base growth); composition shifted — who actually paid; one-offs and timing pull-forwards; promises measured against outcomes | The structural revenue story beneath the cyclical one, and whose burden moved | `fiscal-policy-revenue.md` |
 | **Business formation** (Census BFS) — applications by industry/NAICS, implications | An application boom signals dynamism | High-propensity share says how many are paper entities; necessity entrepreneurship (layoffs minting LLCs); growth pooled in low-barrier industries; churn offsets entry | What *kind* of dynamism, and whether it can become employers and competition | `business-formation-statistics.md` |
 | **Earnings intelligence / company analysis** — "what did X say on the call", earnings notes, guidance scorecards, cross-company themes, "is the story consistent with the data" | The narrative management tells on the call, and the consensus around it | Filed actuals vs spoken claims; disclosure behavior (what they withhold or stopped mentioning); the Q&A pressure map and refused numbers; the macro series behind every macro claim | What the narrative gets right, where it flatters, and the named falsifiers to watch | `earnings-intelligence.md` |
-| **Executive media intelligence** — podcasts, TV interviews, conferences, executive theme sweeps or timelines, media-vs-earnings comparisons | The public position an executive presents outside earnings calls | Structured-corpus coverage and lexical misses; claims vs broad passages; venue/audience/date differences; independently checked earnings quotes vs media paraphrases | What is genuinely consistent or changed across venues, without mistaking paraphrase wording for tone | `media-intelligence.md` |
-| **Central-bank and official commentary** — what Fed, ECB, Bank of England, Bank of Japan, RBI, or other central-bank officials said: speeches, testimony, policy statements, minutes, press conferences. Use `search_media_appearances` with one to three key words in `query`, the publisher in `institution`, the speaker in `person`, and the document kind in `appearance_type` | The stated policy view of the institution or the official | The publication date is not the meeting date (`event_date`); one official's speech is not the committee's position; a journalist's question in a press-conference transcript is not the bank's answer; paraphrases are not quotations | What the institution and its officials actually said, when, and in which kind of document | `media-intelligence.md` |
+| **Executive media intelligence** — podcasts, TV interviews, conferences, executive theme sweeps or timelines, media-vs-earnings comparisons | The public position an executive presents outside earnings calls | Which documents are held, and for which dates; words that the search did not find; venue/audience/date differences; quotes from earnings calls on the same topic | What is genuinely consistent or changed across venues, without mistaking a different wording for a different tone | `media-intelligence.md` |
+| **Central-bank and official commentary** — what Fed, ECB, Bank of England, Bank of Japan, RBI, or other central-bank officials said: speeches, testimony, policy statements, minutes, press conferences. Use `search` with one to three key words in `query`, the bank or office in `publisher`, the speaker in `person`, and the document kind in `document_type` | The stated policy view of the institution or the official | The publication date is not the meeting date (`event date` in a result); one official's speech is not the committee's position; a journalist's question in a press-conference transcript is not the bank's answer; only the words in quotation marks can be quoted | What the institution and its officials actually said, when, and in which kind of document | `media-intelligence.md` |
 
 Disambiguation for country-pair questions: goods-specific wording ("goods
 trade", "exports/imports", "trade balance", "HS", "customs", "product
@@ -122,11 +122,11 @@ instantiation takes. The frequent case:
   warehouse lacks a required counter-check (current OMO detail, services
   trade, distributional tax data), say so in the report — a named data gap is
   itself a finding about how confident the synthesis can be.
-- **A missing period is disclosed, not bridged.** When a fetch carries a
-  `coverage_note`, the periods it names are absent from the data: say so in
-  the report, leave them blank in charts, and label an aggregate that spans
-  one as partial. Never estimate the missing value or let a row-offset
-  calculation slide over it.
+- **A missing period is disclosed, not bridged.** A “–” in `fetch_statistics`,
+  or a period that the `coverage_note` of `run_sql` names, is absent from the
+  data: say so in the report, leave it blank in charts, and label an aggregate
+  that spans one as partial. Never estimate the missing value or let a
+  row-offset calculation slide over it.
 - **Measured vs inferred, always labeled.** Thesis and antithesis are fetched
   numbers; the synthesis is interpretation and must be presented as such,
   resting explicitly on the evidence from both passes.

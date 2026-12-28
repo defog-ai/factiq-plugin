@@ -8,7 +8,7 @@ def test_presentation_search_and_citations():
     filings = (data / "filings.md").read_text()
     sql = (data / "sql-guide.md").read_text()
     for doc in (skill, filings, (data / "tools.md").read_text()):
-        assert 'report_type="presentation"' in doc
+        assert 'document_type="presentation"' in doc
     assert "'gross_non_performing_assets'" in filings
     assert "in_presentation_observations" in filings
     assert "in_presentation_observations" in sql

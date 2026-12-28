@@ -64,17 +64,14 @@ class EarningsDocumentationContractTests(unittest.TestCase):
         self.assertIn("`run_sql` does not read", CALLS)
         self.assertIn("Never `run_sql` for the text of a call", PLAYBOOK)
 
-    def test_bespoke_tool_cap_never_routes_to_transcript_sql(self):
-        cap_guidance = MEDIA
-        normalized = " ".join(cap_guidance.split())
-        self.assertIn("do not use SQL to read text.", normalized)
-        self.assertIn(
-            "The one `transcripts` table that `run_sql` reads is "
-            "`transcripts.appearance_claims`",
-            normalized,
+    def test_sql_counts_statements_and_does_not_read_text(self):
+        # `fetch` reads the text of an interview or a document. SQL only counts.
+        reading = " ".join(
+            MEDIA.split("## Read a document", 1)[1].split("\n## ", 1)[0].split()
         )
-        self.assertIn("bounded searches", cap_guidance)
-        self.assertNotIn("aggregate or compute in SQL", cap_guidance)
+        self.assertIn("`fetch` with that id reads the document", reading)
+        self.assertNotIn("run_sql", reading)
+        self.assertNotIn("SQL", MEDIA.split("## Count", 1)[0])
 
     def test_workflows_compare_the_same_months(self):
         self.assertIn("### 5. Multi-quarter change", PLAYBOOK)

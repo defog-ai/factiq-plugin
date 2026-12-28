@@ -46,7 +46,7 @@ class PeriodAlignmentDocumentationTests(unittest.TestCase):
         self.assertIn("date_trunc('quarter', ...)", good)
         self.assertIn("generate_series(", good)
         self.assertIn("ON date_trunc('month', d.time) = s.time", good)
-        self.assertIn('transform="yoy_pct"', good)
+        self.assertIn('`fetch_statistics` with `change="yoy_pct"`', good)
 
     def test_sql_guide_trap_tells_the_model_to_disclose_gaps(self):
         text = normalized(YOY_TRAP)
@@ -61,13 +61,14 @@ class PeriodAlignmentDocumentationTests(unittest.TestCase):
         )[0]
         self.assertIn("absent from the pivot, not a null", pivot)
 
-    def test_skill_get_series_row_documents_transform(self):
-        row = next(line for line in TOOLS.splitlines() if line.startswith("| `get_series`"))
-        self.assertIn("`transform?`", row)
-        self.assertIn('transform="yoy_pct"', row)
-        self.assertIn('"yoy_diff"', row)
+    def test_the_row_of_fetch_statistics_documents_the_changes(self):
+        row = next(
+            line for line in TOOLS.splitlines() if line.startswith("| `fetch_statistics`")
+        )
+        for value in ("change?", "yoy_pct", "yoy_diff", "previous_pct", "previous_diff"):
+            self.assertIn(f"`{value}`", row)
         self.assertIn("matched by calendar date", row)
-        self.assertIn("`coverage_note`", row)
+        self.assertIn("A period without a figure is shown as “–”", row)
 
     def test_skill_workflow_and_subagent_template_forbid_row_offsets(self):
         compute_step = WORKFLOW.split("**Compute deterministically.**", 1)[1].split(
@@ -82,11 +83,12 @@ class PeriodAlignmentDocumentationTests(unittest.TestCase):
             "FINDINGS:", 1
         )[0]
         self.assertIn("never a 12-row offset", template)
+        self.assertIn("fetch_statistics with change=", template)
         self.assertIn("coverage_note", template)
 
     def test_skill_errors_section_explains_coverage_note(self):
         errors = TOOLS.split("## Errors and limits", 1)[1].split("\n## ", 1)[0]
-        self.assertIn("**`coverage_note` on a result**", errors)
+        self.assertIn("**`coverage_note` on a result of `run_sql`**", errors)
         self.assertIn("not an error", errors)
         self.assertIn("matching dates", errors)
 
@@ -117,7 +119,7 @@ class PeriodAlignmentDocumentationTests(unittest.TestCase):
 
     def test_chart_spec_lineage_uses_a_date_matched_calculation(self):
         calc = CHART_SPEC.split('"id": "calc"', 1)[1].split("}", 1)[0]
-        self.assertIn('transform=\\"yoy_diff\\"', calc)
+        self.assertIn('change=\\"yoy_diff\\"', calc)
         self.assertNotIn("12-month difference", calc)
 
 

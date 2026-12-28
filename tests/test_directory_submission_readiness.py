@@ -294,7 +294,7 @@ class DirectorySubmissionReadinessTests(unittest.TestCase):
             "/mcp",
             "Cowork has no terminal",
             "Customize → Plugins",
-            "get_data_catalog",
+            "search_statistics",
             "Do not ask",
         ):
             self.assertIn(expected, setup)
@@ -333,7 +333,7 @@ def test_main_skill_fits_one_read_and_links_to_local_references():
     path = ROOT / "skills/factiq/SKILL.md"
     assert path.stat().st_size <= 12_000
     skill = path.read_text(encoding="utf-8")
-    assert "Skip `get_data_catalog` for a named company" in " ".join(skill.split())
+    assert "No list of sources is needed before them" in " ".join(skill.split())
     for reference in (
         "workflow.md", "output/research.md", "data/filings.md",
         "data/calls.md", "data/media.md", "data/tools.md",

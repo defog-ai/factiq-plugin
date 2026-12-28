@@ -65,9 +65,8 @@ industries.
 
 You can filter by person, company, podcast show, YouTube channel, kind of
 appearance, and date. Each result gives the speaker, the publication date, the
-show or channel, a short paraphrase of the statement, and a link that opens
-the recording at the moment of the statement. A separate target lists the
-questions that a speaker declined to answer.
+show or channel, a short form of the statement, the words themselves, and a link
+that opens the recording at the moment of the statement.
 
 Questions to try:
 
@@ -78,12 +77,12 @@ Questions to try:
 - "Find the latest long interview with Jensen Huang and read me the full text
   of the part on export controls."
 
-Tool: `search_media_appearances`. Reference:
-[`media-intelligence.md`](references/report-patterns/media-intelligence.md).
+Tools: `search` to find a statement, `fetch` to read the whole text. Reference:
+[`media.md`](references/data/media.md).
 
 ### What central banks said
 
-The same tool holds documents published by central banks and monetary
+The same tools read documents published by central banks and monetary
 authorities: speeches, testimony before legislatures, policy statements,
 meeting minutes, press-conference transcripts, press releases, interviews, and
 reports. The publishers are the Federal Reserve Board and the regional Reserve
@@ -103,9 +102,9 @@ Questions to try:
 - "How did the wording on inflation risk change between the last three FOMC
   minutes?"
 
-Tool: `search_media_appearances` with `institution` or `country`. Reference:
-[`media-intelligence.md`](references/report-patterns/media-intelligence.md)
-and [`monetary-policy.md`](references/report-patterns/monetary-policy.md).
+Tools: `search` with `publisher` or `document_type`, and `fetch`. Reference:
+[`media.md`](references/data/media.md) and
+[`monetary-policy.md`](references/report-patterns/monetary-policy.md).
 
 ### Earnings calls: what management said and what analysts pressed on
 
@@ -314,7 +313,8 @@ Questions to try:
 - "Compare US inflation and unemployment since 2020 and explain the turning
   points."
 
-Tools: `search_datasets`, `search_series`, `get_series`, `run_sql`. Reference:
+Tools: `search_statistics`, `fetch_statistics`, `run_sql`. Reference:
+[`tools.md`](references/data/tools.md),
 [`schemas.md`](references/data/schemas.md) and
 [`sql-guide.md`](references/data/sql-guide.md).
 
@@ -339,13 +339,11 @@ OAuth). Every tool except `send_feedback` only reads data.
 
 | Tool | What it does |
 |---|---|
-| `get_data_catalog` | Lists the data sources and the shared table layout |
-| `search_datasets`, `describe_dataset`, `search_series` | Find a dataset or a series by key word |
-| `get_series` | Returns one series, with optional year-over-year and other transforms |
+| `search` | What companies reported and what people and governments said: figures, segments, guidance, KPIs, filing text, earnings calls, and interviews of up to 10 companies in one call; podcasts, TV interviews, conference talks, and the documents of central banks and governments; the questions that analysts pressed on, risk-factor changes, and officers; or the list of companies whose texts hold some words |
+| `fetch` | The text of one report, call, interview, or official document of a search result |
+| `search_statistics` | Finds series of official statistics and of trade in goods over all publishers, with their newest figures |
+| `fetch_statistics` | The figures of up to 10 series side by side, with year-over-year and other changes; or what a dataset or a source holds |
 | `run_sql` | Runs one read-only SQL query for joins, pivots, and totals |
-| `search` | Figures, segments, guidance, KPIs, filing text, earnings calls, and interviews of up to 10 companies in one call; the questions that analysts pressed on, risk-factor changes, and officers; or the list of companies whose texts hold some words |
-| `fetch` | The text of one report, call, or interview of a search result |
-| `search_media_appearances` | Statements from podcasts, TV interviews, conference talks, and central-bank documents |
 | `get_geo_data` | Satellite indicators for a country, state, or map box |
 | `get_market_data` | Quotes, price history, profiles, FX, and commodities |
 | `search_news` | Recent business headlines with company tags |
@@ -558,19 +556,21 @@ exact quote, and link. It keeps spoken remarks separate from formal guidance
 and reported figures. When the question needs a full exchange, it reads the
 stored text of that call, part by part.
 
-For a media question such as "How has Jensen Huang discussed export controls
-outside earnings calls?", the skill checks company-level structured coverage,
-runs deterministic lexical retrieval with relevance ordering, and uses explicit
-newest ordering only for a timeline. Results are public-safe paraphrases with
-timestamped YouTube links, not quotations; the workflow verifies the linked
-source when exact wording or tone is material. A dedicated playbook also keeps
-media-vs-earnings comparisons aligned by company, person, topic, and date.
-The same tool covers documents published by central banks and monetary
-authorities (the Federal Reserve, the European Central Bank, the Bank of
-England, the Bank of Japan, the Reserve Bank of India, and others): a question
-such as "What has the Bank of Japan said about the inflation outlook?" filters
-by `institution` or `country` and reports the meeting or speech date that each
-document carries.
+For a question about what a person said, such as "How has Jensen Huang discussed
+export controls outside earnings calls?", the skill searches podcasts, TV
+interviews, and conference talks with the name of the speaker and the key words
+of the topic. Each result has the speaker's words, the date, and a link to the
+moment in the recording, so the answer can quote and cite them. A playbook keeps
+timelines and comparisons with earnings calls aligned by company, person, topic,
+and date. The same tools cover documents published by central banks (the Federal
+Reserve, the European Central Bank, the Bank of England, the Bank of Japan, the
+Reserve Bank of India, and others) and by governments: a question such as "What
+has the Bank of Japan said about the inflation outlook?" names the bank in
+`publisher` and reports the meeting or speech date that each document carries.
+
+For a statistic such as "unemployment in Japan and Germany since 2020", the skill
+finds the series with one search over all publishers and then reads them side by
+side, period by period, with the change from a year earlier matched by date.
 
 ## How it works
 
@@ -588,11 +588,10 @@ authors a local output. Data access uses the **FactIQ MCP server** bundled in
 ┌──────────────▼──────────────┐
 │  FactIQ MCP server          │
 │                             │
-│  discover   search_datasets, describe_dataset, search_series,
-│             get_data_catalog
-│  fetch      run_sql (read-only), get_series, get_market_data,
-│             search, fetch,
-│             search_media_appearances, search_news, get_geo_data
+│  companies, people    search, fetch
+│  statistics, trade    search_statistics, fetch_statistics,
+│                       run_sql (read-only)
+│  other                get_market_data, search_news, get_geo_data
 └──────────────┬──────────────┘
                │
 ┌──────────────▼──────────────┐
@@ -634,8 +633,8 @@ in [`references/data/schemas.md`](references/data/schemas.md).
 | Central banks | Speeches, testimony, statements, minutes, and press-conference transcripts from the Federal Reserve, the European Central Bank and national central banks, the Bank of England, the Bank of Japan, the Reserve Bank of India, the People's Bank of China, the Bank of Korea, the Hong Kong Monetary Authority, and Taiwan's central bank |
 | Satellite | Fire detections, NO₂, SO₂, CO, aerosol, vegetation index, rainfall, temperature, soil moisture, wind, humidity, nighttime lights, lake and reservoir water levels |
 
-`references/data/schemas.md` has the static overview; the `get_data_catalog` tool
-returns the live, authoritative version.
+`references/data/schemas.md` has the static overview; `search_statistics` without
+a query returns the live, authoritative version.
 
 ## Repo map
 

@@ -56,10 +56,14 @@ monthly rows for short windows, annual or YTD summaries for long ones.
 
 ## Data workflow
 
-1. Call `get_data_catalog` first and skip schemas listed under
-   `schemas_without_data`.
-2. Use `search_datasets` for both country names plus `trade`, `customs`, and
-   `HS`; then `describe_dataset` for each candidate trade dataset.
+1. Call `search_statistics` once for each side: who reports in `places`, the
+   other side in `partners`, the direction in `flow`, and the product or its HS
+   code in `query` (`"all goods"` for the total). Each line has the newest
+   figures and an id. `fetch_statistics` with these ids and
+   `change="yoy_pct"` gives the months side by side.
+2. For rankings of products or partners, year-to-date totals and shares use
+   `run_sql`. `fetch_statistics` with the id of the trade dataset gives its
+   fields first.
 3. Query each reporter schema separately by default. The `schema` argument
    only sets the default search path; qualified cross-schema references (for
    example `korea_trade.series` from an `india_trade` call) do execute, so a

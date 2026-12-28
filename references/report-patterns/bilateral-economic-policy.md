@@ -83,30 +83,29 @@ following dimensions unless the user narrows the question:
 
 ## Data workflow
 
-1. Call `get_data_catalog` first and skip schemas listed under
-   `schemas_without_data`.
-2. Search broadly before fetching. Use dataset searches for the country names
-   plus the concept terms: `trade`, `services`, `FDI`, `investment`, `balance
-   of payments`, `tariff`, `industry`, `energy`, `digital`, or the sector the
-   user named.
-3. For goods trade, follow `bilateral-trade.md` and reuse its lineage rules.
-4. For services and FDI, prefer bilateral series when available. If only
+1. Search broadly before fetching. Use `search_statistics` with the two countries
+   in `places` and one concept in each `query`: `trade in services`, `foreign
+   direct investment`, `balance of payments`, `tariff`, `industrial production`,
+   `energy`, `digital`, or the sector the user named.
+2. For goods trade, follow `bilateral-trade.md` and reuse its lineage rules.
+3. For services and FDI, prefer bilateral series when available. If only
    country-level aggregates are available, use them as context rather than as
    proof of the bilateral relationship.
-5. For policy details, use current official sources where possible: trade and
+4. For policy details, use current official sources where possible: trade and
    industry ministries, investment-promotion agencies, central banks,
    statistical agencies, customs authorities, WTO/UNCTAD/OECD/World Bank/IMF
    pages, official FTA/CEPA pages, and government press releases. For what
    each government said about the other (readouts of leaders' calls and
-   meetings, joint statements, foreign-ministry briefings), search
-   `search_media_appearances` with `country` set to each side's ISO code and
-   the partner country's name as the query. The covered governments are the
-   US, the UK, India, China, Russia, Japan, Taiwan, and Brazil.
-6. For third-country context, use current official sources from the relevant
+   meetings, joint statements, foreign-ministry briefings), use `search` once
+   for each side with `sources=["official"]`, the country in `countries`
+   (`["IN"]`) and the name of the partner country in `query`. The covered
+   governments are the US, the UK, India, China, Russia, Japan, Taiwan, and
+   Brazil.
+5. For third-country context, use current official sources from the relevant
    third country or multilateral institution first. Use news or private
    analysis only when official sources do not cover the issue, and label the
    source type clearly.
-7. Do local computation for ratios, growth rates, shares, and comparisons from
+6. Do local computation for ratios, growth rates, shares, and comparisons from
    fetched data. Do not infer causality from timing alone.
 
 ## Default report shape
