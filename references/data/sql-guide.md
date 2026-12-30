@@ -23,17 +23,19 @@ you actually need rather than pulling raw rows (see "Pivoting" and
   has `dimension_values` (next item), search labels there first.
 - **`dimension_values`** — `dataset_code`, `dimension_type`, `dimension_code`,
   `dimension_name`: one row for each different value of a dataset, with no
-  `series_id`. Only some large schemas have it. The `get_data_catalog` result
-  names them in `schemas_with_dimension_values`. Use the table only in a
-  schema on that list. In any other schema, or when the result has no such
-  field, search `dimensions`.
+  `series_id`. Only some large schemas have it. `fetch_statistics` with the
+  name of a schema (`ids=["census"]`) lists the tables of that schema. Use
+  `dimension_values` only when the list names it. In any other schema search
+  `dimensions`.
 - **`tabular_data`** — JSONB `row_data` per row, for `data_type = 'tabular'`
   series only.
 - **`compound_series`** — curated derived series with ids like
-  `COMPOUND::...`. Fetch them with the `get_series` tool, not raw SQL.
+  `COMPOUND::...`. Fetch them with `fetch_statistics`
+  (`ids=["bls:COMPOUND::..."]`), not raw SQL.
 
-The `get_data_catalog` tool returns the full DDL. The DDL does not include
-`dimension_values`.
+`search_statistics` finds series with the words of a question and gives their
+ids. `fetch_statistics` with the id of a dataset (`ids=["bls/cu"]`) gives its
+fields (`dimension_type`), its main series and a statement that finds others.
 
 ## Always-true conventions
 
@@ -81,8 +83,8 @@ Run these with `explore=true` so the server treats them as exploration.
 A search for a word in the labels of `dimensions` reads every row of that
 table. In a large schema it is slow and can reach the 30-second limit.
 `dimension_values` has one row for each different value, so the same search
-is fast. Use it in a schema that `get_data_catalog` lists under
-`schemas_with_dimension_values`.
+is fast. Use it in a schema whose list of tables (`fetch_statistics` with the
+name of the schema) names it.
 
 Find the values whose label has a word. Use a short stem of the word:
 
@@ -260,12 +262,12 @@ SELECT time, value, 100 * (value / LAG(value, 12) OVER (ORDER BY time) - 1) AS y
 FROM cpi WHERE time >= '2020-01-01' ORDER BY time
 ```
 
-For one series, `get_series` with `transform="yoy_pct"` (or `"yoy_diff"` for a
-rate) does the date-matched calculation on the server.
+For up to 10 series, `fetch_statistics` with `change="yoy_pct"` (or
+`"yoy_diff"` for a rate) does the date-matched calculation on the server.
 
-The result's `coverage_note` and `missing_periods` name the holes in the rows
-you received, and `run_sql` says so when the statement itself uses a fixed
-LAG/LEAD offset over time. Act on them: state the missing period(s) in the
+The `coverage_note` and `missing_periods` of a `run_sql` result name the holes in
+the rows you received, and the result says so when the statement itself uses a
+fixed LAG/LEAD offset over time. Act on them: state the missing period(s) in the
 answer, leave the month blank in a chart rather than interpolating, and label
 an aggregate that spans a hole as partial ("Q4 2025 average of two months").
 
@@ -306,8 +308,10 @@ The core guardrails:
 - For trade schemas other than Comext, filter with `dimensions` (`partner`,
   `flow`, `commodity`, `hs_level`) instead of parsing series IDs. Comext uses
   the indexed workflow below. The trade schemas that are not `census` have no
-  `dimension_values`. When `schemas_with_dimension_values` names `census`,
-  find a commodity code by its name there first.
+  `dimension_values`. In `census`, find a commodity code by its name there
+  first. `search_statistics` knows the common names of products too:
+  `query="semiconductors"` with a country in `places` gives the HS codes and the
+  totals.
 - Use exactly one HS level in an aggregation. HS-6 is the default for
   cross-country comparison; national 8/10-digit lines are finer detail and must
   not be summed with HS-6 rows.
@@ -505,30 +509,36 @@ ORDER BY cc;
 ## Company screener
 
 `screener.companies` is a view with one row per US-listed company that files
-financial statements with the SEC, about 2,400 rows. The `screener` schema has
+financial statements with the SEC, about 3,400 rows. The `screener` schema has
 no `series` or `data_points` tables; filter the view on its columns with
-`run_sql(schema="screener", ...)`.
+`run_sql(schema="screener", ...)`. For questions about single quarters (a loss
+that became a profit, growth against the same quarter one year before) use
+`screener.company_quarters`, below.
 
 - **Identity and labels**: `ticker`, `company_name`, `sector`, `industry`
   (Nasdaq's labels, not GICS), `sic_code`, `sic_description`,
-  `naics_sector_code`, `country`, `issuer_id`, `cik`.
+  `naics_sector_code`, `country`, `issuer_id`, `cik`, `share_class_tickers`.
 - **Price** (US dollars, from Nasdaq's public stock list): `price`,
   `price_change_pct`, `volume`, `market_cap` (the whole company, all share
-  classes), `enterprise_value` (`market_cap + total_debt - cash`).
+  classes), `enterprise_value` (`market_cap + (total_debt - cash) *
+  fx_rate_to_usd`).
 - **Ratios, computed when you query**: `price_to_sales`, `price_to_earnings`,
   `price_to_book`, `ev_to_sales`, `ev_to_operating_income`.
 - **Latest twelve months, from the company's filings** (in
   `reporting_currency`): `revenue_ttm`, `gross_profit_ttm`,
   `operating_income_ttm`, `net_income_ttm`, `operating_cash_flow_ttm`,
-  `capex_ttm`, `free_cash_flow_ttm`, and the fractions `gross_margin`,
-  `operating_margin`, `net_margin`, `revenue_growth_yoy` (0.25 = 25%).
+  `capex_ttm`, `free_cash_flow_ttm`, `interest_expense_ttm`, the fractions
+  `gross_margin`, `operating_margin`, `net_margin`, `revenue_growth_yoy`
+  (0.25 = 25%), and `interest_coverage` (`operating_income_ttm /
+  interest_expense_ttm`; below 1 means that operating income does not cover
+  the interest).
 - **Latest balance sheet**: `cash`, `total_debt`, `stockholders_equity`,
   `shares_outstanding`.
 - **How fresh the row is**: `price_as_of` (the time the prices are from,
   normally 16:00 New York on the date of the last close), `price_changed_at`
   (when the row was stored, not when the stock traded),
-  `fundamentals_period_end` (the date the twelve months end), `ttm_basis` (`four_quarters`, or `latest_annual` when four
-  back-to-back quarters were not filed), `fundamentals_updated_at`.
+  `fundamentals_period_end` (the date the twelve months end), `ttm_basis`
+  (below), `fundamentals_updated_at`.
 
 ```sql
 -- Technology companies above $50B with price-to-sales above 10
@@ -547,22 +557,139 @@ Rules that change the answer:
   companies have no Nasdaq sector (Berkshire Hathaway); `sic_description` is
   filled for nearly every row.
 - A ratio is NULL when its bottom number is zero or negative, so a loss-making
-  company has no `price_to_earnings`. It is also NULL when
-  `reporting_currency` is not USD (about 180 filers report in EUR, CAD, CNY and
-  others; no currency is converted). `price_to_sales < 2` therefore leaves
-  those companies out. Say so when it matters.
+  company has no `price_to_earnings`. For a company that reports in another
+  currency (EUR, CAD, CNY and others) the ratios use the filed figures
+  converted to US dollars at `fx_rate_to_usd`. A currency with no Federal
+  Reserve rate (ARS, TRY, IDR and a few others) has NULL ratios, so
+  `price_to_sales < 2` leaves those companies out. Say so when it matters.
+- Fewer than half of the companies have an `interest_expense_ttm`. NULL does
+  not mean that a company pays no interest, and 0 does not either: some
+  companies move all interest into the cost of their assets (LGI Homes).
+  `interest_expense_empty_reason` says why the value is empty:
+  - `no_interest_line`: the company files no interest expense under a US GAAP
+    line that the view reads (for example, a company that reports under IFRS),
+    or it has no debt.
+  - `financial_company`: a bank, a broker, an insurer or a registered fund,
+    whose interest is a cost of its business. A mortgage REIT can have a value.
+  - `no_twelve_months`: a period of the twelve months is missing.
+  - `interest_and_debt_expense_only`, `part_of_interest`, `negative_value`,
+    `other_currency`: the filed line does not give a clear value.
+
+  Some values are net of interest income, because the company files only its
+  net line (Magnite, Apogee). The interest of a financing business can be
+  missing from the value (Harley-Davidson, CarMax). Say how many companies a
+  screen on interest leaves out.
 - Prices are the last US market close, not prices during the session. The
   close of a day appears some time after the market closes that day. State
   `price_as_of` in the answer. Call `get_market_data` when the user needs the
   current price of one company.
+- Companies listed on the Texas Stock Exchange, such as Energy Transfer (`ET`),
+  Sunoco (`SUN`) and Dillard's (`DDS`), are in the view too. Nasdaq's list does
+  not hold them, so their price comes from another source, and their
+  `price_as_of` can be a day older than that of the other companies.
 - Always `ORDER BY` and `LIMIT`; count the matches first when the list may be
   long.
 - `screener.daily_history` (`ticker`, `trade_date`, `price`, `market_cap`,
   `enterprise_value`, `price_to_sales`, `price_to_earnings`, `price_to_book`,
   `ev_to_sales`) has one row per company per trading day and starts in
   September 2026.
-- For the filed values behind a row, call `search_company_filings` with the
+- `ttm_basis` says how the twelve months were made. `four_quarters`: the last
+  four quarters. `four_quarters_prospectus_q4`: the same, and one fourth quarter
+  is the year from a prospectus or an earnings release minus the first three
+  quarters. `latest_annual`: the latest fiscal year, because four back-to-back
+  quarters were not filed. `external_annual`: the latest fiscal year of a
+  company, such as a new listing, whose tagged filings give no total for it.
+  That year's revenue, and its net income when it is not filed, come from the
+  company's prospectus or annual report, or from another data source. Totals
+  that are not filed are empty. For `latest_annual` and `external_annual`,
+  `price_to_sales` can be too high for a company that has grown much since that
+  year.
+- `revenue_ttm` is the net sales of a company that prints no total revenue
+  (Novartis, Sanofi). Its other revenue is not in it.
+- A company with two listed share classes (Alphabet `GOOG` and `GOOGL`) has one
+  row, under one of them. Find it by any class with
+  `WHERE 'GOOGL' = ANY(share_class_tickers)`.
+- For the filed values behind a row, call `search` with the
   ticker, or join `filings` tables on `issuer_id`.
+
+### Single quarters: `screener.company_quarters`
+
+One row per company and fiscal quarter, five years back, for about 3,000
+companies that file quarterly reports with the SEC. One query answers a
+question about all companies, so do not read the companies one by one.
+
+- **Period**: `calendar_quarter` (`'2026 Q3'`, the calendar quarter that holds
+  most of the fiscal quarter), `period_start`, `period_end`, `quarters_back`
+  (0 is the company's newest quarter, 4 is the quarter one year before it).
+- **Quarter figures**, in `reporting_currency`: `revenue`, `cost_of_revenue`,
+  `gross_profit`, `operating_income`, `net_income`,
+  `research_and_development`, `operating_cash_flow`, `capex`,
+  `free_cash_flow`, and the fractions `gross_margin`, `operating_margin`,
+  `net_margin`.
+- **At the end of the quarter**: `inventory`, `accounts_receivable`, `cash`,
+  `stockholders_equity`.
+- **One year before**: each of these 16 columns also with the suffix
+  `_year_ago` (`operating_income_year_ago`), and `revenue_growth_yoy`
+  (0.25 = 25%).
+- **Size and labels**: `revenue_ttm_usd` (revenue of the latest twelve months
+  in US dollars), `market_cap`, `ticker`, `company_name`, `sector`,
+  `industry`, `sic_description`, `issuer_id`, `cik`, `share_class_tickers`.
+- **Source**: `form_type`, `filed_on` and `source_url` of the filing that
+  gives the revenue (net income when there is no revenue), and `is_computed`.
+  The other figures of a past quarter can come from another filing.
+
+```sql
+-- From an operating loss to an operating profit, with revenue up 20% or more
+SELECT ticker, company_name, revenue * fx_rate_to_usd AS revenue_usd,
+       revenue_growth_yoy, operating_income_year_ago, operating_income, source_url
+FROM screener.company_quarters
+WHERE calendar_quarter = '2026 Q3' AND revenue * fx_rate_to_usd >= 5e8
+  AND revenue_growth_yoy >= 0.2
+  AND operating_income > 0 AND operating_income_year_ago < 0
+ORDER BY revenue_usd DESC
+LIMIT 50;
+
+-- Gross margin at least 2 points above the year before, three quarters in a row
+SELECT ticker, min(margin - margin_year_ago) AS smallest_rise
+FROM (
+    SELECT ticker,
+           COALESCE(gross_profit, revenue - cost_of_revenue)
+               / NULLIF(revenue, 0) AS margin,
+           COALESCE(gross_profit_year_ago, revenue_year_ago - cost_of_revenue_year_ago)
+               / NULLIF(revenue_year_ago, 0) AS margin_year_ago
+    FROM screener.company_quarters
+    WHERE calendar_quarter IN ('2026 Q1', '2026 Q2', '2026 Q3')
+      AND revenue_ttm_usd >= 4e9
+) q
+GROUP BY ticker
+HAVING count(margin - margin_year_ago) = 3 AND min(margin - margin_year_ago) >= 0.02
+ORDER BY smallest_rise DESC
+LIMIT 50;
+```
+
+Rules that change the answer:
+
+- For one period use `calendar_quarter`. Companies file at different times, so
+  `quarters_back = 0` is not the same period for all of them. A few companies
+  with quarters of 12 and 16 weeks (Costco, Kroger, AutoZone) have two
+  quarters with one `calendar_quarter`.
+- Money is in `reporting_currency`. For a limit in US dollars multiply by
+  `fx_rate_to_usd`, or use `revenue_ttm_usd`.
+- NULL means that this view has no figure. The company files no such line, or
+  files it under a name that the view does not read; `search`
+  can have it. A filter on the column leaves the company out. Many banks file
+  no revenue line. About 6 in 10 companies have no gross profit here.
+  `revenue - cost_of_revenue` gives it for about a quarter of those, but not
+  for insurers, whose cost line leaves out the claims.
+- `is_computed` is true when no filing prints the quarter's revenue or profit.
+  Most companies print no fourth quarter, so it is the fiscal year minus the
+  first three quarters, and `source_url` is the annual report. Cash flow is
+  computed in most quarters, also where `is_computed` is false, because a
+  quarterly report prints it for the year to date.
+- A `_year_ago` column is NULL when the quarter one year before is not held,
+  or is in another currency.
+- Companies that file only yearly figures with the SEC (most foreign
+  companies) have no rows. Say so when it matters.
 
 ## Pivoting to wide format
 
@@ -588,21 +715,68 @@ computing changes across rows.
 ## Tabular data
 
 Series with `data_type = 'tabular'` store rows in `tabular_data.row_data`
-(JSONB), described by `series.tabular_columns`. The `get_series` tool handles
-them transparently (returns columns + results like a timeseries) — prefer it.
+(JSONB), described by `series.tabular_columns`. `fetch_statistics` returns
+them as a table with the names of their columns — prefer it.
 For direct SQL: `row_data->>'column_name'` extracts text; cast with `::numeric`
 for math.
 
 ## Efficiency
 
 - Most questions need 2–4 data calls. Batch independent fetches in one turn.
-- Don't re-fetch via `get_series` what a `run_sql` call already returned — both
-  are equally chartable.
-- Use `get_series` for 1–2 known ids; `run_sql` for 3+ series, joins,
-  aggregations.
+- Don't fetch again with `fetch_statistics` what a `run_sql` call already
+  returned — both are equally chartable.
+- Use `fetch_statistics` for up to 10 known ids; `run_sql` for more series,
+  joins, aggregations.
 - Results cap at 50 rows. If a fetch comes back `"truncated": true`, aggregate
   in SQL (`GROUP BY date_trunc(...)`, a SUM/AVG/rank) rather than trying to
   pull the rest — a chart needs the aggregated result anyway.
 - Zero rows means your filter missed — broaden the term or drop a condition
   and rerun. You revise faster and cheaper than the server's `auto_retry`
   LLM reviser.
+
+## Indian investor presentations
+
+Use `run_sql` with schema `filings`. For example, find figures repeated
+across decks from Canara Bank.
+
+```sql
+SELECT metric_code, period_start, period_end, segment_member, consolidation_scope,
+       signed_printed, unit, scale, pdf_count, distinct_value_count
+FROM filings.in_presentation_observations
+WHERE ticker = 'CANBK.NS' AND pdf_count > 1
+ORDER BY period_end DESC, metric_code
+LIMIT 20
+```
+
+Identical amounts for the same metric, period, segment, scope, unit and scale
+count once. Check `distinct_value_count` for alternatives. Read `signed_printed`
+in the printed denomination (INR and scale 7 mean crore). For every disclosure
+and citation, use `filings.in_presentation_figures` with `source_label`, `page`,
+`evidence_text` and `source_urls`. Join `filings.source_filings` using
+`id = ANY(filing_ids)`. A PDF can have multiple filing records.
+
+## Reviewed disclosures in `filings`
+
+- **`report_findings`** holds model-reviewed disclosures from selected UK
+  and French reports. Join `report_finding_runs` on `filing_id` for ticker,
+  source_schema, report_type, fiscal_year, period_end and published_at. Search
+  `kind`, `topic`, `statement`, `scope`, `period` and `amount` (text with units).
+  Join `report_finding_passages` on `(filing_id, position)` for the primary
+  passage, `page_no`, `text` and `source_url`. For additional citations join
+  `report_finding_evidence` on `(filing_id, finding_id)`, then join its
+  `(filing_id, position)` to the passages. Count findings before joining
+  additional citations. Page zero denotes unpaginated text.
+
+For example, with `schema="filings"` this returns primary citations for
+Hermès sales disclosures.
+
+```sql
+SELECT r.period_end, f.kind, f.statement, p.page_no, p.source_url
+FROM report_finding_runs r
+JOIN report_findings f USING (filing_id)
+JOIN report_finding_passages p USING (filing_id, position)
+WHERE r.source_schema = 'fr_filings' AND r.ticker = 'RMS'
+  AND f.search_tsv @@ plainto_tsquery('simple', 'sales')
+ORDER BY r.period_end DESC, r.filing_id, f.finding_id
+LIMIT 5
+```

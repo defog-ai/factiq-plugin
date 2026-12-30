@@ -43,10 +43,11 @@ scrapers:
   India MOSPI and RBI, ONS, Eurostat, IMF, World Bank, BIS, WHO, and more.
 - **[Market data, a stock screener, and business news](#market-data-stock-screener-and-business-news)**.
 
-You need no code and no database of your own, only a free
-[FactIQ account](https://factiq.com). Go to [Install](#install) for Claude,
-ChatGPT, Claude Code, and Codex, or connect any MCP client to
-`https://api.factiq.com/mcp`.
+You need no code and no database of your own. In Claude Code, Codex, and your
+own agent you can read single series of official statistics without an account.
+Everything else needs a free [FactIQ account](https://www.factiq.com). Go to
+[Install](#install) for Claude, ChatGPT, Claude Code, and Codex, or connect any
+MCP client to `https://api.factiq.com/mcp`.
 
 ## What you can ask
 
@@ -64,9 +65,8 @@ industries.
 
 You can filter by person, company, podcast show, YouTube channel, kind of
 appearance, and date. Each result gives the speaker, the publication date, the
-show or channel, a short paraphrase of the statement, and a link that opens
-the recording at the moment of the statement. A separate target lists the
-questions that a speaker declined to answer.
+show or channel, a short form of the statement, the words themselves, and a link
+that opens the recording at the moment of the statement.
 
 Questions to try:
 
@@ -74,13 +74,15 @@ Questions to try:
 - "What have podcast guests said about data center power demand this year?"
 - "Compare what Nvidia's management said in interviews with what it said on
   its earnings calls about demand from China."
+- "Find the latest long interview with Jensen Huang and read me the full text
+  of the part on export controls."
 
-Tool: `search_media_appearances`. Reference:
-[`media-intelligence.md`](references/report-patterns/media-intelligence.md).
+Tools: `search` to find a statement, `fetch` to read the whole text. Reference:
+[`media.md`](references/data/media.md).
 
 ### What central banks said
 
-The same tool holds documents published by central banks and monetary
+The same tools read documents published by central banks and monetary
 authorities: speeches, testimony before legislatures, policy statements,
 meeting minutes, press-conference transcripts, press releases, interviews, and
 reports. The publishers are the Federal Reserve Board and the regional Reserve
@@ -89,7 +91,8 @@ area, the Bank of England, the Bank of Japan, the Reserve Bank of India, the
 People's Bank of China, the Bank of Korea, the Hong Kong Monetary Authority,
 and Taiwan's central bank. A document in another language gives English
 paraphrases. Each result carries the institution, the speaker, the meeting or
-speech date, and a link to the document.
+speech date, and a link to the document. The agent can also read the full
+stored text of one document.
 
 Questions to try:
 
@@ -99,9 +102,9 @@ Questions to try:
 - "How did the wording on inflation risk change between the last three FOMC
   minutes?"
 
-Tool: `search_media_appearances` with `institution` or `country`. Reference:
-[`media-intelligence.md`](references/report-patterns/media-intelligence.md)
-and [`monetary-policy.md`](references/report-patterns/monetary-policy.md).
+Tools: `search` with `publisher` or `document_type`, and `fetch`. Reference:
+[`media.md`](references/data/media.md) and
+[`monetary-policy.md`](references/report-patterns/monetary-policy.md).
 
 ### Earnings calls: what management said and what analysts pressed on
 
@@ -113,16 +116,15 @@ search one topic across many companies and many quarters.
 A second kind of row records the question-and-answer part of the call: what
 the analyst asked for, which firm asked, and whether management confirmed,
 partly answered, deflected, or declined. When management refused to give a
-number, the row names that number. A company profile lists what the company
-usually discloses and what it usually holds back.
+number, the row names that number.
 
-The agent can also read the stored text of one call, a page at a time: each
-question of the Q&A session with the analyst, the firm and every answer, or
-the prepared remarks in the order spoken.
+The agent can also read the stored text of one call from start to end, in
+parts: the prepared remarks and every question and answer, each with its
+speaker.
 
 Coverage includes US-listed companies, the companies of India's Nifty 500
-index, and companies listed in Switzerland. The agent checks the live
-coverage list before it answers.
+index, and companies listed in Switzerland. Each search result about a company
+names the newest call that FactIQ has.
 
 Questions to try:
 
@@ -132,7 +134,8 @@ Questions to try:
 - "Compare what Micron and Nvidia said about capacity over the last four
   quarters."
 
-Tool: `search_earnings_transcripts`. Reference:
+Tools: `search` and `fetch`. Reference:
+[`calls.md`](references/data/calls.md) and
 [`earnings-intelligence.md`](references/report-patterns/earnings-intelligence.md).
 
 ### Satellite data for any country, state, or map box
@@ -215,26 +218,29 @@ three financial statements:
   in Japan, this is the company's own forecast for the fiscal year and its
   first half, as its first-quarter and third-quarter earnings releases print
   it.
-- **Figures as reported by a past date**: for a US company, each figure as
-  the latest report published by that date stated it, and the first reported
-  value of a figure that a later report changed.
+- **Figures as reported by a past date**: each figure as the reports published
+  by that date stated it.
 - **IPO prospectuses** (S-1, F-1, and the final prospectus): the statement
   figures for the years before the first periodic report, and the offering
   price, shares offered, and proceeds.
-- **Management commentary** from the MD&A section and the earnings press
-  release, each with its exact quote.
 - **Risk-factor changes**: the risks that a US company added, changed, or
   removed in its annual report compared with the year before, with the changed
   passage quoted.
 - **Filing text**: passages of a company's own filing text, found by a word
   or phrase search. For a US company the text is the business section, the
-  risk factors, MD&A, the notes to the financial statements, the share
-  and dividend section of the annual report, and earnings press releases. For a
+  risk factors, management's discussion (MD&A), the notes to the financial
+  statements, the share and dividend section of the annual report, and earnings
+  press releases. For a
   foreign company that files with the SEC the text holds the description of
   the business and the operating review of its 20-F annual report, its 6-K
   reports, and its 40-F annual report, with their exhibits. For a company listed in
   Germany, the UK, France, Switzerland, or India the text is the pages of its
-  PDF reports, and each passage gives its page.
+  PDF reports, and each passage gives its page. For a company listed in Japan or
+  South Korea the text is in Japanese or Korean, from 2024 on.
+- **Indian investor presentations** give reported financial and operating
+  figures with the source PDF and page. See the [filings guide](references/data/filings.md)
+  for a Canara Bank example and the [SQL guide](references/data/sql-guide.md)
+  for observations repeated across presentations.
 - **Officers and directors**: who is chief executive, chief financial
   officer, or director of a US company now, and the appointments and
   departures the company reported in Form 8-K, each with its date and quote.
@@ -250,8 +256,10 @@ Questions to try:
   latest 10-Q?"
 - "List the offering price and proceeds from a company's IPO prospectus."
 
-Tool: `search_company_filings`; `run_sql` on the `filings` and `sec` schemas
+Tools: `search` and `fetch`; `run_sql` on the `filings` and `sec` schemas
 for comparisons across companies. Reference:
+[`company-search.md`](references/data/company-search.md),
+[`filings.md`](references/data/filings.md) and
 [`schemas.md`](references/data/schemas.md).
 
 ### Trade from each country's own customs records
@@ -305,7 +313,8 @@ Questions to try:
 - "Compare US inflation and unemployment since 2020 and explain the turning
   points."
 
-Tools: `search_datasets`, `search_series`, `get_series`, `run_sql`. Reference:
+Tools: `search_statistics`, `fetch_statistics`, `run_sql`. Reference:
+[`tools.md`](references/data/tools.md),
 [`schemas.md`](references/data/schemas.md) and
 [`sql-guide.md`](references/data/sql-guide.md).
 
@@ -317,6 +326,8 @@ Tools: `search_datasets`, `search_series`, `get_series`, `run_sql`. Reference:
   files with the SEC: price, market value, price-to-sales, price-to-earnings,
   margins, and growth. Example: "software companies with price-to-sales above
   10 and market value above $50 billion". Prices are the last US market close.
+  A second view has one row per company and quarter for five years. Example:
+  "companies that went from an operating loss to an operating profit".
 - **Business news**: recent headlines, short summaries, and links from public
   feeds. Each article carries the listed companies it names and one sentence
   on why the story matters to an investor (`search_news`).
@@ -328,17 +339,14 @@ OAuth). Every tool except `send_feedback` only reads data.
 
 | Tool | What it does |
 |---|---|
-| `get_data_catalog` | Lists the data sources and the shared table layout |
-| `search_datasets`, `describe_dataset`, `search_series` | Find a dataset or a series by key word |
-| `get_series` | Returns one series, with optional year-over-year and other transforms |
+| `search` | What companies reported and what people and governments said: figures, segments, guidance, KPIs, filing text, earnings calls, and interviews of up to 10 companies in one call; podcasts, TV interviews, conference talks, and the documents of central banks and governments; the questions that analysts pressed on, risk-factor changes, and officers; or the list of companies whose texts hold some words |
+| `fetch` | The text of one report, call, interview, or official document of a search result |
+| `search_statistics` | Finds series of official statistics and of trade in goods over all publishers, with their newest figures |
+| `fetch_statistics` | The figures of up to 10 series side by side, with year-over-year and other changes; or what a dataset or a source holds |
 | `run_sql` | Runs one read-only SQL query for joins, pivots, and totals |
-| `search_company_filings` | Filed figures, segments, guidance, KPIs, commentary, risk-factor changes, and filing text for one company |
-| `search_earnings_transcripts` | Earnings-call statements and analyst question-and-answer rows |
-| `search_media_appearances` | Statements from podcasts, TV interviews, conference talks, and central-bank documents |
 | `get_geo_data` | Satellite indicators for a country, state, or map box |
 | `get_market_data` | Quotes, price history, profiles, FX, and commodities |
 | `search_news` | Recent business headlines with company tags |
-| `get_style_guides` | FactIQ's rules for charts, reports, SQL, and earnings notes |
 | `send_feedback` | Sends a short report to the FactIQ team when a result looks wrong |
 
 Want to contribute? The highest-leverage addition is a **domain playbook** that
@@ -411,7 +419,13 @@ Code namespaces skills installed from plugins, so its manual invocation is:
 |---|---|
 | `/factiq:factiq <question>` | Run an analysis and get a sourced answer, chart JSON, or report |
 
-Finally, authenticate the MCP server:
+You can now ask about official statistics such as inflation, jobs, or GDP. This
+needs no account, unless you work in a cloud session. If Claude Code asks for a
+sign-in first, for example because you installed FactIQ before 26 December 2026,
+follow the steps below.
+
+For company filings, earnings calls, interviews, news, market prices, satellite
+data, and SQL, sign in:
 
 1. Run **`/mcp`**.
 2. Select **factiq** from the list of servers.
@@ -441,15 +455,19 @@ codex plugin marketplace add defog-ai/factiq-plugin
 codex plugin add factiq@factiq
 ```
 
-Then authorize the MCP server:
+Start a new Codex thread after installation. The skill auto-invokes for
+economic/financial data questions. Official statistics such as inflation, jobs,
+or GDP need no account.
+
+For company filings, earnings calls, interviews, news, market prices, satellite
+data, and SQL, sign in:
 
 ```bash
 codex mcp login factiq
 ```
 
 Complete the browser sign-in (the same FactIQ login: email, Google, or
-passkey). Start a new Codex thread after installation; the skill auto-invokes
-for economic/financial data questions.
+passkey), then start a new thread.
 
 <details>
 <summary>Update an existing Codex install</summary>
@@ -473,8 +491,9 @@ Add the MCP server directly to your Codex config (`~/.codex/config.toml`):
 url = "https://api.factiq.com/mcp"
 ```
 
-Then `codex mcp login factiq`. The skill won't auto-invoke without the plugin,
-but the MCP tools are available for manual use.
+Then run `codex mcp login factiq` when you need more than official statistics.
+The skill won't auto-invoke without the plugin, but the MCP tools are available
+for manual use.
 
 For Claude Code without the plugin:
 
@@ -482,7 +501,7 @@ For Claude Code without the plugin:
 claude mcp add --transport http factiq https://api.factiq.com/mcp
 ```
 
-Then authorize with `/mcp`.
+Then sign in with `/mcp` when you need more than official statistics.
 </details>
 
 ### Without a browser: scripts, CI, and headless agents
@@ -494,9 +513,10 @@ access for scripts, CI, Claude Code, and Codex.
 ## What the plugin sends and runs
 
 - **One remote MCP server.** The plugin adds `https://api.factiq.com/mcp`
-  (see `.mcp.json`), which you sign in to with OAuth. Each tool call sends its
-  arguments (search terms, SQL statements, series IDs, tickers, regions) to
-  that server and returns FactIQ data. FactIQ records connector tool inputs
+  (see `.mcp.json`). You sign in to it with OAuth, or use the open tools without
+  an account ([tools and limits](https://www.factiq.com/docs/mcp#without-account)).
+  Each tool call sends its arguments (search terms, SQL statements, series IDs,
+  tickers, regions) to that server and returns FactIQ data. FactIQ records connector tool inputs
   and outputs for reliability and support, as described in the
   [privacy policy](https://www.factiq.com/privacy).
 - **One tool that sends a message.** `send_feedback` sends a short report,
@@ -513,7 +533,7 @@ access for scripts, CI, Claude Code, and Codex.
 
 ## Try it
 
-Once installed and authenticated, ask a question in plain English and end it
+Once installed and signed in, ask a question in plain English and end it
 with "use factiq":
 
 ```
@@ -530,25 +550,27 @@ in any supported client auto-invokes the skill. In Claude Code you can also
 start the question with the `/factiq:factiq` command.
 
 For an earnings question such as "What did Micron management say on its latest
-call?", the skill checks live transcript coverage first, pins the exact fiscal
-quarter, and then retrieves bounded management-claim and Q&A-pressure rows for
-that same call. It keeps spoken remarks separate from formal guidance and SEC
-filed actuals. When the question needs a full exchange, it reads the stored
-text of that call a page at a time.
+call?", the skill finds the newest stored call first, and then reads the
+statements and the analyst questions of that same call, each with its speaker,
+exact quote, and link. It keeps spoken remarks separate from formal guidance
+and reported figures. When the question needs a full exchange, it reads the
+stored text of that call, part by part.
 
-For a media question such as "How has Jensen Huang discussed export controls
-outside earnings calls?", the skill checks company-level structured coverage,
-runs deterministic lexical retrieval with relevance ordering, and uses explicit
-newest ordering only for a timeline. Results are public-safe paraphrases with
-timestamped YouTube links, not quotations; the workflow verifies the linked
-source when exact wording or tone is material. A dedicated playbook also keeps
-media-vs-earnings comparisons aligned by company, person, topic, and date.
-The same tool covers documents published by central banks and monetary
-authorities (the Federal Reserve, the European Central Bank, the Bank of
-England, the Bank of Japan, the Reserve Bank of India, and others): a question
-such as "What has the Bank of Japan said about the inflation outlook?" filters
-by `institution` or `country` and reports the meeting or speech date that each
-document carries.
+For a question about what a person said, such as "How has Jensen Huang discussed
+export controls outside earnings calls?", the skill searches podcasts, TV
+interviews, and conference talks with the name of the speaker and the key words
+of the topic. Each result has the speaker's words, the date, and a link to the
+moment in the recording, so the answer can quote and cite them. A playbook keeps
+timelines and comparisons with earnings calls aligned by company, person, topic,
+and date. The same tools cover documents published by central banks (the Federal
+Reserve, the European Central Bank, the Bank of England, the Bank of Japan, the
+Reserve Bank of India, and others) and by governments: a question such as "What
+has the Bank of Japan said about the inflation outlook?" names the bank in
+`publisher` and reports the meeting or speech date that each document carries.
+
+For a statistic such as "unemployment in Japan and Germany since 2020", the skill
+finds the series with one search over all publishers and then reads them side by
+side, period by period, with the change from a year earlier matched by date.
 
 ## How it works
 
@@ -566,11 +588,10 @@ authors a local output. Data access uses the **FactIQ MCP server** bundled in
 ┌──────────────▼──────────────┐
 │  FactIQ MCP server          │
 │                             │
-│  discover   search_datasets, describe_dataset, search_series,
-│             get_data_catalog
-│  fetch      run_sql (read-only), get_series, get_market_data,
-│             search_company_filings, search_earnings_transcripts,
-│             search_media_appearances, search_news, get_geo_data
+│  companies, people    search, fetch
+│  statistics, trade    search_statistics, fetch_statistics,
+│                       run_sql (read-only)
+│  other                get_market_data, search_news, get_geo_data
 └──────────────┬──────────────┘
                │
 ┌──────────────▼──────────────┐
@@ -607,21 +628,21 @@ in [`references/data/schemas.md`](references/data/schemas.md).
 | India | MOSPI (CPI, WPI, IIP, GDP, labour force), RBI (banking, rates, forex, retail payments), DGCI&S trade by product and partner |
 | Japan, South Korea, Taiwan | Customs trade by product and partner |
 | European Union | Eurostat and ECB indicators, policy rates, greenhouse-gas emissions and the EU emissions-trading registry; Eurostat Comext monthly trade for all 27 member-state reporters, by CN8 product and partner country |
-| United Kingdom | ONS macro series, Bank of England rates and money, HMRC trade, road traffic, air-pollutant emissions and crop yields |
+| United Kingdom | ONS macro series, Bank of England rates and money, HMRC trade, air-pollutant emissions and crop yields |
 | Global | IMF (including the recent earlier releases of its forecasts, so a revision can be traced), World Bank, BIS policy rates and credit, WHO health indicators, Singapore SingStat and Ministry of Health, IMF PortWatch shipping |
 | Central banks | Speeches, testimony, statements, minutes, and press-conference transcripts from the Federal Reserve, the European Central Bank and national central banks, the Bank of England, the Bank of Japan, the Reserve Bank of India, the People's Bank of China, the Bank of Korea, the Hong Kong Monetary Authority, and Taiwan's central bank |
 | Satellite | Fire detections, NO₂, SO₂, CO, aerosol, vegetation index, rainfall, temperature, soil moisture, wind, humidity, nighttime lights, lake and reservoir water levels |
 
-`references/data/schemas.md` has the static overview; the `get_data_catalog` tool
-returns the live, authoritative version.
+`references/data/schemas.md` has the static overview; `search_statistics` without
+a query returns the live, authoritative version.
 
 ## Repo map
 
 Where the behavior lives — the files contributors will touch:
 
-- `skills/factiq/SKILL.md` — the skill definition and single source of truth
-  for the workflow. Auto-discovered by supported plugin clients from the
-  `skills/` directory
+- `skills/factiq/SKILL.md` — tool selection and rules for all questions.
+  Supported clients discover the skill in `skills/`. See
+  `references/workflow.md` for the detailed steps
 - `references/data/` — the data layer: SQL idioms (`sql-guide.md`) and the
   dataset schema overview (`schemas.md`)
 - `references/output/` — local output formats: ChartSpec (`chart-spec.md`) and

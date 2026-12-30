@@ -1,7 +1,9 @@
 # Connect FactIQ
 
-FactIQ uses the bundled `factiq` remote MCP server and FactIQ OAuth. The user
-completes sign-in in FactIQ's browser flow. Do not ask the user to paste a
+FactIQ uses the bundled `factiq` remote MCP server and FactIQ OAuth. In Claude
+Code and Codex, single series of official statistics can work before the
+sign-in; all other data needs a FactIQ account. The user completes sign-in in
+FactIQ's browser flow. Do not ask the user to paste a
 password or any other secret into the chat.
 
 In a headless environment (CI, a server, a scripted agent run) where no
@@ -44,9 +46,9 @@ starts the sign-in at once.
 
 ## Verify the connection
 
-Ask: **Use FactIQ to list the available data schemas.** A working connection
-calls `get_data_catalog` and returns the live FactIQ catalog. Do not use another
-data source for this check.
+Ask: **Use FactIQ to list its sources of official statistics.** A working
+connection calls `search_statistics` and returns the live list of FactIQ. Do not
+use another data source for this check.
 
 If authentication is stuck, sign in to [FactIQ](https://www.factiq.com) in the
 same browser and retry **Connect**. Setup instructions and current plan support

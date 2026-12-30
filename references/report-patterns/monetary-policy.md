@@ -50,7 +50,7 @@ A good monetary-policy report should include:
   bank assets, ON RRP or similar facility usage, short-term money-market rates,
   and liquidity stress indicators where available.
 - Communications and forward guidance: statements, minutes, speeches, dots or
-  projections when available, and FactIQ policy-stance series where supported.
+  projections when available.
 - Transmission and financial conditions: government yields, credit spreads,
   lending rates, bank credit, mortgage rates, exchange rates, equity/credit
   conditions, and inflation expectations where relevant.
@@ -74,8 +74,7 @@ yields. Check and discuss:
    reserve-management operations where current data are available.
 4. **Liquidity conditions.** Reserve balances, monetary base, central-bank
    assets, ON RRP balances, repo market rates, and short-term funding stress.
-5. **Communications.** FOMC statements, minutes, projections, speeches, and
-   FactIQ FOMC stance scores if available.
+5. **Communications.** FOMC statements, minutes, projections and speeches.
 6. **Transmission.** Treasury yields, mortgage/lending rates, credit spreads,
    bank credit, dollar/FX conditions, and broader financial conditions.
 7. **Macro backdrop.** PCE/CPI inflation, unemployment, payrolls, wages, and
@@ -117,9 +116,11 @@ Start with the most direct official or FactIQ source for each layer:
    holdings, reserve balances, monetary base, repo/reverse repo, ON RRP,
    standing facilities, reserve requirements, and liquidity auctions. Use
    current official sources when FactIQ lacks the operation-level data.
-3. **Policy communications.** Use `policy` FOMC/central-bank stance series and
-   documents when available. State coverage dates and do not generalize beyond
-   the corpus.
+3. **Policy communications.** Use `search` with the central bank in `publisher`
+   and the kind of document in `document_type` (`statement`, `minutes`,
+   `press_conference`, `speech`), and `fetch` for the whole text. State the dates
+   of the documents and do not generalize beyond them. See
+   `references/data/media.md`.
 4. **Financial conditions and transmission.** Use government yields, money
    market rates, FX, credit, bank lending, mortgages, equities, and spreads
    where available.
@@ -147,21 +148,21 @@ Use 3-5 sections depending on data availability:
 4. **Transmission and FX.** Show yields, money-market rates, exchange rate, and
    FX intervention/sterilization assessment where relevant.
 5. **Macro backdrop and communication.** Show inflation, labor/growth data, and
-   central-bank communications or stance scores that explain why policy moved.
+   central-bank communications that explain why policy moved.
 
 ## Useful Discovery Queries
 
 Use these as starting points, then inspect returned datasets and dimensions:
 
 ```text
-search_datasets(query="Federal Reserve interest rates IORB ON RRP OMO")
-search_datasets(query="central bank open market operations repo reverse repo")
-search_datasets(query="foreign exchange reserves intervention sterilized")
-search_series(schema="frb", terms=["federal", "funds"])
-search_series(schema="frb", terms=["interest", "reserve", "balances"])
-search_series(schema="frb", terms=["reverse", "repo"])
-search_series(schema="frb", terms=["monetary", "base"])
-search_series(schema="policy", terms=["fomc", "stance"])
+search_statistics(query="policy rate", places=["India", "Brazil"])
+search_statistics(query="federal funds rate", sources=["frb"])
+search_statistics(query="federal funds target range", sources=["frb"])
+search_statistics(query="monetary base", sources=["frb"])
+search_statistics(query="10-year Treasury yield", sources=["treasury", "frb"])
+search_statistics(query="foreign exchange reserves", places=["India"])
+fetch_statistics(ids=["frb/fomc_sep"])
+search(query="balance sheet runoff", publisher="Federal Reserve", document_type="minutes")
 ```
 
 For broad SQL exploration:

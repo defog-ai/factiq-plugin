@@ -80,19 +80,17 @@ Use 3-5 sections for broad BFS industry prompts:
 Use these as starting points, then inspect returned datasets and dimensions:
 
 ```text
-search_datasets(query="Business Formation Statistics industry NAICS applications")
-search_datasets(query="business applications high propensity industry")
-search_datasets(query="market concentration CR4 HHI industry")
-search_series(schema="census", terms=["business", "application"])
-search_series(schema="census", terms=["BFS", "NAICS"])
+search_statistics(query="business applications", sources=["census"])
+search_statistics(query="high-propensity business applications", sources=["census/bfs"])
+search_statistics(query="business applications retail trade", sources=["census/bfs"])
+search_statistics(query="market concentration of an industry")
+fetch_statistics(ids=["census/bfs"])
 ```
 
 For dimensioned datasets, inspect NAICS and geography dimensions before
 fetching data. The statement below reads every row of `dimensions`, so it is
-slow in `census`. When `get_data_catalog` lists `census` under
-`schemas_with_dimension_values`, run the same conditions on
-`census.dimension_values` and leave out the count (that table has no
-`series_id`):
+slow in `census`. Run the same conditions on `census.dimension_values` there
+and leave out the count (that table has no `series_id`):
 
 ```sql
 SELECT dimension_type, dimension_code, dimension_name, COUNT(*) AS series_count
