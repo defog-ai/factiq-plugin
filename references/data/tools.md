@@ -96,11 +96,14 @@ which is also all it needs.
   the user to authorize it (Claude Code: `/mcp` → factiq; Codex:
   `codex mcp login factiq`; Claude web, desktop, and Cowork:
   Customize → Plugins → FactIQ → Connect).
-- **429** — either the 1 request/second rate limit or the monthly tool-call
-  limit. The error states when it resets. At the monthly limit, stop calling:
-  tell the user the date and answer with the data you already have. A result can
-  also carry a sentence with the calls used so far this month; pass it on to
-  the user.
+- **429** — the error says which limit it is. For a limit of calls a second or a
+  minute, wait and send the call again. For a daily or a monthly limit on calls, stop
+  calling: tell the user when it resets and answer with the data you already
+  have. When the credits are used up, only data that costs credits is refused:
+  data that costs zero credits still answers, and the error lists it. Answer
+  with that, name what is left out, and give the user the link in the error. A
+  result can also carry a sentence with the credits used and left; pass it on
+  to the user.
 - **403** — this account's access does not include that schema; drop it.
 - **"This account's access does not include ..."** — FactIQ holds the data, but
   the account cannot read it. The sentence comes as an error, or as a `note` on
